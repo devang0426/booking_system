@@ -3,12 +3,18 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../src/db/client.js';
 import { events } from '../../src/db/schema.js';
-import { cleanup, insertBooking, insertEvent, insertUser, uniqueSuffix } from '../helpers/factory.js';
+import {
+  cleanup,
+  insertBooking,
+  insertEvent,
+  insertUser,
+  uniqueSuffix,
+} from '../helpers/factory.js';
 
 // Postgres error codes, so each test fails only for the constraint it targets.
 const CHECK_VIOLATION = '23514';
 const UNIQUE_VIOLATION = '23505';
-const FOREIGN_KEY_VIOLATION = '23503';
+const RESTRICT_VIOLATION = '23001';
 
 afterEach(async () => {
   await cleanup();
@@ -57,7 +63,7 @@ describe('database constraints', () => {
     const deleteEvent = db.delete(events).where(eq(events.id, event.id));
 
     await expect(deleteEvent).rejects.toMatchObject({
-      cause: { code: FOREIGN_KEY_VIOLATION, constraint: 'bookings_event_id_events_id_fk' },
+      cause: { code: RESTRICT_VIOLATION, constraint: 'bookings_event_id_events_id_fk' },
     });
   });
 });
