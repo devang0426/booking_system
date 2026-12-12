@@ -79,4 +79,14 @@ describe('POST /api/auth/register', () => {
     expect(response.status).toBe(201);
     expect(response.body.user.email).toBe(`mixed.case-${suffix}@example.test`);
   });
+
+  it('returns 409 EMAIL_TAKEN when the email is already registered, in any case', async () => {
+    const body = newUserBody();
+    await register(body);
+
+    const response = await register({ ...body, email: body.email.toUpperCase() });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('EMAIL_TAKEN');
+  });
 });
