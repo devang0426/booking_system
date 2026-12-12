@@ -58,4 +58,15 @@ describe('POST /api/auth/register', () => {
     expect(response.status).toBe(201);
     expect(response.body.user.role).toBe('user');
   });
+
+  it('returns 400 VALIDATION_FAILED with a detail per invalid field', async () => {
+    const body = { email: 'not-an-email', password: 'short' };
+
+    const response = await register(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+    const fields = response.body.error.details.map((detail: { field: string }) => detail.field);
+    expect(fields.sort()).toEqual(['email', 'name', 'password']);
+  });
 });
