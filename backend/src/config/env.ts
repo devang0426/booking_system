@@ -3,9 +3,9 @@ import { z } from 'zod';
 const envSchema = z.object({
   DATABASE_URL_POOLED: z.url(),
   JWT_SECRET: z.string().min(32),
-  JWT_EXPIRES_IN: z.string(),
+  JWT_EXPIRES_IN: z.string().default('1d'),
   CORS_ORIGIN: z.url().optional(),
-  PORT: z.coerce.number().int().positive(),
+  PORT: z.coerce.number().int().positive().default(4000),
 });
 
 export type Env = z.infer<typeof envSchema>;
