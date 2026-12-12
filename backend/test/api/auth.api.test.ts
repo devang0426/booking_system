@@ -49,4 +49,13 @@ describe('POST /api/auth/register', () => {
     });
     expect(response.body.token).toEqual(expect.any(String));
   });
+
+  it('creates a user even when the body asks for the admin role', async () => {
+    const body = { ...newUserBody(), role: 'admin' };
+
+    const response = await register(body);
+
+    expect(response.status).toBe(201);
+    expect(response.body.user.role).toBe('user');
+  });
 });
