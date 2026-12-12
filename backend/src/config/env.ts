@@ -10,9 +10,14 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
+// A key copied from .env.example with no value means "not set", so defaults apply.
+function dropEmptyValues(source: Record<string, string | undefined>) {
+  return Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''));
+}
+
 /** Validates env vars at startup, so a missing key fails loudly by name. */
 export function parseEnv(source: Record<string, string | undefined>): Env {
-  const result = envSchema.safeParse(source);
+  const result = envSchema.safeParse(dropEmptyValues(source));
 
   if (!result.success) {
     const problems = result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
