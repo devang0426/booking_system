@@ -172,4 +172,16 @@ describe('PUT /api/events/:id', () => {
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('EVENT_CODE_TAKEN');
   });
+
+  it('returns 400 pointing to add-seats when the body includes seatsAvailable', async () => {
+    const { token } = await createTestAdmin();
+    const event = await insertEvent({ seatsAvailable: 50 });
+
+    const response = await updateEvent(token, event.id, { ...newEventBody(), seatsAvailable: 500 });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toEqual([
+      { field: 'seatsAvailable', message: 'Use add-seats to change seats.' },
+    ]);
+  });
 });
