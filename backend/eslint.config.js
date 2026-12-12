@@ -12,7 +12,8 @@ export default tseslint.config(
     },
     rules: {
       // A leading underscore marks a parameter kept for a stable signature.
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      // Rest siblings let a test drop one key: const { KEY: _, ...rest } = obj.
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', ignoreRestSiblings: true }],
     },
   },
 );
