@@ -5,7 +5,7 @@ import { db } from '../../src/db/client.js';
 import { createTestAdmin, createTestUser } from '../helpers/auth.js';
 import { createTestApp } from '../helpers/app.js';
 import { fixedClock } from '../helpers/clock.js';
-import { cleanup, created, uniqueSuffix } from '../helpers/factory.js';
+import { cleanup, created, insertEvent, uniqueSuffix } from '../helpers/factory.js';
 
 // "Now" for every test. Events in the bodies below start after it.
 const app = createTestApp({ clock: fixedClock('2026-12-01T00:00:00.000Z') });
@@ -35,6 +35,17 @@ async function createEvent(token: string | undefined, body: Record<string, unkno
   }
 
   return response;
+}
+
+function updateEvent(token: string, id: string, body: Record<string, unknown>) {
+  return request(app).put(`/api/events/${id}`).set('Authorization', `Bearer ${token}`).send(body);
+}
+
+// Every editable field, as PUT replaces them all. Seats are not editable here.
+function editableFields(body: ReturnType<typeof newEventBody>) {
+  const { seatsAvailable: _seats, ...fields } = body;
+
+  return fields;
 }
 
 afterEach(async () => {
@@ -120,5 +131,18 @@ describe('POST /api/events', () => {
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHENTICATED');
+  });
+});
+
+describe('PUT /api/events/:id', () => {
+  it('returns 200 with the updated event for an admin', async () => {
+    const { token } = await createTestAdmin();
+    const event = await insertEvent({ seatsAvailable: 50 });
+    const changes = { ...editableFields(newEventBody()), name: 'Jazz Night, Encore', ticketPrice: 200000 };
+
+    const response = await updateEvent(token, event.id, changes);
+
+    expect(response.status).toBe(200);
+    expect(response.body.event).toMatchObject({ id: event.id, ...changes, seatsAvailable: 50 });
   });
 });
