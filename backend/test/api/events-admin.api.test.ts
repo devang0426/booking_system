@@ -75,4 +75,22 @@ describe('POST /api/events', () => {
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('EVENT_CODE_TAKEN');
   });
+
+  it.each([
+    ['a category that does not exist', { category: 'opera' }, 'category'],
+    ['a negative price', { ticketPrice: -100 }, 'ticketPrice'],
+    ['a fractional price', { ticketPrice: 99.5 }, 'ticketPrice'],
+    ['negative seats', { seatsAvailable: -1 }, 'seatsAvailable'],
+    ['an invalid startsAt', { startsAt: 'next friday' }, 'startsAt'],
+    ['a missing name', { name: undefined }, 'name'],
+    ['a code shorter than 3 characters', { code: 'AB' }, 'code'],
+  ])('returns 400 VALIDATION_FAILED for %s', async (_case, change, field) => {
+    const { token } = await createTestAdmin();
+
+    const response = await createEvent(token, { ...newEventBody(), ...change });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+    expect(response.body.error.details).toEqual([{ field, message: expect.any(String) }]);
+  });
 });
