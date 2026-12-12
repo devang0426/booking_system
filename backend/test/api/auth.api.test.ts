@@ -119,4 +119,16 @@ describe('POST /api/auth/login', () => {
       message: 'Email or password is incorrect.',
     });
   });
+
+  it('returns the same 401 for an unknown email as for a wrong password', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: `nobody-${uniqueSuffix()}@example.test`, password: 'correct-horse' });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error).toEqual({
+      code: 'INVALID_CREDENTIALS',
+      message: 'Email or password is incorrect.',
+    });
+  });
 });
