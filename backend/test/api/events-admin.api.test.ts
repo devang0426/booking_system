@@ -64,4 +64,15 @@ describe('POST /api/events', () => {
     expect(response.status).toBe(201);
     expect(response.body.event.code).toBe(`JAZZ-${suffix}`.toUpperCase());
   });
+
+  it('returns 409 EVENT_CODE_TAKEN for a code that exists, in any case', async () => {
+    const { token } = await createTestAdmin();
+    const body = newEventBody();
+    await createEvent(token, body);
+
+    const response = await createEvent(token, { ...body, code: body.code.toLowerCase() });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('EVENT_CODE_TAKEN');
+  });
 });
