@@ -272,4 +272,23 @@ describe('DELETE /api/events/:id', () => {
     expect(response.status).toBe(204);
     expect(await new EventsRepository(db).findById(event.id)).toBeUndefined();
   });
+
+  it('returns 404 NOT_FOUND for an unknown ID', async () => {
+    const { token } = await createTestAdmin();
+
+    const response = await deleteEvent(token, '00000000-0000-4000-8000-000000000000');
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('returns 403 FORBIDDEN for a user, and the event stays', async () => {
+    const { token } = await createTestUser();
+    const event = await insertEvent();
+
+    const response = await deleteEvent(token, event.id);
+
+    expect(response.status).toBe(403);
+    expect(await new EventsRepository(db).findById(event.id)).toBeDefined();
+  });
 });
