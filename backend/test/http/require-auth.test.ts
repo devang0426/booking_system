@@ -77,4 +77,14 @@ describe('requireAuth', () => {
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHENTICATED');
   });
+
+  it('lets a valid token through and sets req.user to its id and role', async () => {
+    const app = createProtectedApp();
+    const token = await testTokens.sign(user);
+
+    const response = await request(app).get('/protected').set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.user).toEqual(user);
+  });
 });
