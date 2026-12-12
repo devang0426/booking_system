@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../src/db/client.js';
-import { createTestAdmin } from '../helpers/auth.js';
+import { createTestAdmin, createTestUser } from '../helpers/auth.js';
 import { createTestApp } from '../helpers/app.js';
 import { fixedClock } from '../helpers/clock.js';
 import { cleanup, created, uniqueSuffix } from '../helpers/factory.js';
@@ -23,11 +23,12 @@ function newEventBody() {
 }
 
 // Creates through the API and records the event, so cleanup() removes it.
-async function createEvent(token: string, body: Record<string, unknown>) {
-  const response = await request(app)
-    .post('/api/events')
-    .set('Authorization', `Bearer ${token}`)
-    .send(body);
+async function createEvent(token: string | undefined, body: Record<string, unknown>) {
+  const post = request(app).post('/api/events');
+  if (token) {
+    post.set('Authorization', `Bearer ${token}`);
+  }
+  const response = await post.send(body);
   const eventId: unknown = response.body?.event?.id;
   if (typeof eventId === 'string') {
     created.eventIds.push(eventId);
@@ -103,5 +104,21 @@ describe('POST /api/events', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_FAILED');
     expect(response.body.error.details).toEqual([{ field: 'startsAt', message: expect.any(String) }]);
+  });
+
+  it('returns 403 FORBIDDEN for a user', async () => {
+    const { token } = await createTestUser();
+
+    const response = await createEvent(token, newEventBody());
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe('FORBIDDEN');
+  });
+
+  it('returns 401 UNAUTHENTICATED without a token', async () => {
+    const response = await createEvent(undefined, newEventBody());
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
   });
 });
