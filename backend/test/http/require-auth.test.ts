@@ -6,7 +6,8 @@ import { errorHandler } from '../../src/http/error-handler.js';
 import { requireAuth } from '../../src/http/require-auth.js';
 import { TokenService } from '../../src/modules/auth/token.service.js';
 import { systemClock } from '../../src/shared/clock.js';
-import { testTokens } from '../helpers/tokens.js';
+import { fixedClock } from '../helpers/clock.js';
+import { createTestTokens, testTokens } from '../helpers/tokens.js';
 
 const user = { id: '00000000-0000-4000-8000-000000000001', role: 'user' as const };
 
@@ -30,9 +31,9 @@ async function tokenWithOtherSecret(): Promise<string> {
 }
 
 // No real route is protected until feature 04, so mount the middleware on a tiny app.
-function createProtectedApp() {
+function createProtectedApp(tokens = testTokens) {
   const app = express();
-  app.get('/protected', requireAuth(testTokens), (req, res) => {
+  app.get('/protected', requireAuth(tokens), (req, res) => {
     res.json({ user: req.user });
   });
   app.use(errorHandler);
@@ -59,6 +60,19 @@ describe('requireAuth', () => {
     const token = await makeToken();
 
     const response = await request(app).get('/protected').set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('returns 401 UNAUTHENTICATED for an expired token', async () => {
+    // Signed at 10:00 with a one-hour lifetime, checked at 12:00.
+    const expiredToken = await createTestTokens(fixedClock('2026-12-01T10:00:00Z')).sign(user);
+    const app = createProtectedApp(createTestTokens(fixedClock('2026-12-01T12:00:00Z')));
+
+    const response = await request(app)
+      .get('/protected')
+      .set('Authorization', `Bearer ${expiredToken}`);
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHENTICATED');
