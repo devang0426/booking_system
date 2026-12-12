@@ -26,3 +26,8 @@ export const createEventSchema = eventInputSchema.extend({
 });
 
 export type CreateEventBody = z.infer<typeof createEventSchema>;
+
+// PUT replaces every editable field. Seats change only through add-seats.
+export const updateEventSchema = eventInputSchema;
+
+export type UpdateEventBody = z.infer<typeof updateEventSchema>;

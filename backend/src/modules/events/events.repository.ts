@@ -18,4 +18,17 @@ export class EventsRepository {
 
     return event;
   }
+
+  async findById(id: string): Promise<Event | undefined> {
+    const [event] = await this.db.select().from(events).where(eq(events.id, id));
+
+    return event;
+  }
+
+  /** Returns undefined when no event has this ID. */
+  async update(id: string, changes: Partial<NewEvent>): Promise<Event | undefined> {
+    const [event] = await this.db.update(events).set(changes).where(eq(events.id, id)).returning();
+
+    return event;
+  }
 }
