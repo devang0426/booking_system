@@ -242,4 +242,17 @@ describe('PUT /api/events/:id', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.details).toEqual([{ field: 'id', message: expect.any(String) }]);
   });
+
+  it('returns 400 with a startsAt detail when moving the event into the past', async () => {
+    const { token } = await createTestAdmin();
+    const event = await insertEvent();
+
+    const response = await updateEvent(token, event.id, {
+      ...editableFields(newEventBody()),
+      startsAt: '2026-11-30T19:30:00.000Z',
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toEqual([{ field: 'startsAt', message: expect.any(String) }]);
+  });
 });
