@@ -18,3 +18,9 @@ export class ValidationError extends AppError {
     super(400, 'VALIDATION_FAILED', 'Some fields are invalid.', details);
   }
 }
+
+export class EmailTakenError extends AppError {
+  constructor() {
+    super(409, 'EMAIL_TAKEN', 'An account with this email already exists.');
+  }
+}

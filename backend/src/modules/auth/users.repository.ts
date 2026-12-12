@@ -14,8 +14,13 @@ export type NewUserRecord = { name: string; email: string; passwordHash: string 
 export class UsersRepository {
   constructor(private readonly db: Db) {}
 
-  async create(record: NewUserRecord): Promise<PublicUser> {
-    const [user] = await this.db.insert(users).values(record).returning(publicColumns);
+  /** Returns undefined when the email is already taken. The unique index decides, so races can't slip through. */
+  async create(record: NewUserRecord): Promise<PublicUser | undefined> {
+    const [user] = await this.db
+      .insert(users)
+      .values(record)
+      .onConflictDoNothing({ target: users.email })
+      .returning(publicColumns);
 
     return user;
   }

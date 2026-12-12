@@ -1,3 +1,4 @@
+import { EmailTakenError } from '../../shared/errors.js';
 import { hashPassword } from './password.js';
 import type { PublicUser } from './auth.types.js';
 import type { TokenService } from './token.service.js';
@@ -13,10 +14,14 @@ export class AuthService {
     private readonly passwordCost: number,
   ) {}
 
-  /** Creates an account. Everyone who registers gets the role "user". */
+  /** Creates an account with the role "user". An email can be registered only once. */
   async register(input: RegisterInput): Promise<AuthResult> {
     const passwordHash = await hashPassword(input.password, this.passwordCost);
     const user = await this.users.create({ name: input.name, email: input.email, passwordHash });
+    if (!user) {
+      throw new EmailTakenError();
+    }
+
     const token = await this.tokens.sign({ id: user.id, role: user.role });
 
     return { user, token };
