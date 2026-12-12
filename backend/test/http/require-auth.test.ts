@@ -4,7 +4,30 @@ import { describe, expect, it } from 'vitest';
 
 import { errorHandler } from '../../src/http/error-handler.js';
 import { requireAuth } from '../../src/http/require-auth.js';
+import { TokenService } from '../../src/modules/auth/token.service.js';
+import { systemClock } from '../../src/shared/clock.js';
 import { testTokens } from '../helpers/tokens.js';
+
+const user = { id: '00000000-0000-4000-8000-000000000001', role: 'user' as const };
+
+// Keeps the original signature but claims the admin role.
+async function tamperedToken(): Promise<string> {
+  const [header, payload, signature] = (await testTokens.sign(user)).split('.');
+  const claims = JSON.parse(Buffer.from(payload, 'base64url').toString());
+  const forged = Buffer.from(JSON.stringify({ ...claims, role: 'admin' })).toString('base64url');
+
+  return [header, forged, signature].join('.');
+}
+
+async function tokenWithOtherSecret(): Promise<string> {
+  const otherTokens = new TokenService({
+    secret: 'another-secret-that-is-at-least-32-characters',
+    expiresIn: '1h',
+    clock: systemClock,
+  });
+
+  return otherTokens.sign(user);
+}
 
 // No real route is protected until feature 04, so mount the middleware on a tiny app.
 function createProtectedApp() {
@@ -22,6 +45,20 @@ describe('requireAuth', () => {
     const app = createProtectedApp();
 
     const response = await request(app).get('/protected');
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
+  });
+
+  it.each([
+    ['malformed', async () => 'not-a-real-token'],
+    ['tampered', tamperedToken],
+    ['signed with another secret', tokenWithOtherSecret],
+  ])('returns 401 UNAUTHENTICATED for a token that is %s', async (_kind, makeToken) => {
+    const app = createProtectedApp();
+    const token = await makeToken();
+
+    const response = await request(app).get('/protected').set('Authorization', `Bearer ${token}`);
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHENTICATED');
