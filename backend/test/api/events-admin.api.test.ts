@@ -220,4 +220,26 @@ describe('PUT /api/events/:id', () => {
     expect(response.status).toBe(403);
     expect(response.body.error.code).toBe('FORBIDDEN');
   });
+
+  it('returns 404 NOT_FOUND for an unknown ID', async () => {
+    const { token } = await createTestAdmin();
+
+    const response = await updateEvent(
+      token,
+      '00000000-0000-4000-8000-000000000000',
+      editableFields(newEventBody()),
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('returns 400 VALIDATION_FAILED for an ID that is not a uuid', async () => {
+    const { token } = await createTestAdmin();
+
+    const response = await updateEvent(token, 'not-a-uuid', editableFields(newEventBody()));
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toEqual([{ field: 'id', message: expect.any(String) }]);
+  });
 });
