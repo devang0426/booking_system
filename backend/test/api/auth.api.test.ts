@@ -90,3 +90,18 @@ describe('POST /api/auth/register', () => {
     expect(response.body.error.code).toBe('EMAIL_TAKEN');
   });
 });
+
+describe('POST /api/auth/login', () => {
+  it('returns 200 with the user and a token for the right email and password', async () => {
+    const body = newUserBody();
+    const registered = await register(body);
+
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: body.email, password: body.password });
+
+    expect(response.status).toBe(200);
+    expect(response.body.user).toEqual(registered.body.user);
+    expect(response.body.token).toEqual(expect.any(String));
+  });
+});
