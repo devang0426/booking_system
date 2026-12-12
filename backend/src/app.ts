@@ -54,7 +54,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Express {
     res.status(200).json({ status: 'ok' });
   });
   app.use('/api/auth', createAuthRouter(authService));
-  app.use('/api/events', createEventsRouter(eventsService));
+  app.use('/api/events', createEventsRouter(eventsService, deps.tokens));
 
   app.use(notFound);
   app.use(errorHandler);
