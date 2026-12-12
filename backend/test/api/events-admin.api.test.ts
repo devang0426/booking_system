@@ -93,4 +93,15 @@ describe('POST /api/events', () => {
     expect(response.body.error.code).toBe('VALIDATION_FAILED');
     expect(response.body.error.details).toEqual([{ field, message: expect.any(String) }]);
   });
+
+  it('returns 400 with a startsAt detail when the event starts before now', async () => {
+    const { token } = await createTestAdmin();
+
+    // The app's clock says 2026-12-01, so this is in the past.
+    const response = await createEvent(token, { ...newEventBody(), startsAt: '2026-11-30T19:30:00.000Z' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+    expect(response.body.error.details).toEqual([{ field: 'startsAt', message: expect.any(String) }]);
+  });
 });
