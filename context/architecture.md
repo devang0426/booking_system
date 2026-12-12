@@ -49,8 +49,10 @@ db/schema.ts           # tables, enums, inferred types
 shared/errors.ts       # AppError and one subclass per business rule
 shared/clock.ts        # Clock type: () => Date, so tests can set "now"
 http/                  # requireAuth, requireAdmin, validate, notFound, errorHandler
+                       # types.ts types req.user (augments express-serve-static-core)
 modules/
   auth/      auth.routes.ts  auth.service.ts  auth.schemas.ts  users.repository.ts
+             auth.types.ts  token.service.ts  password.ts
   events/    events.routes.ts  events.service.ts  events.schemas.ts  events.repository.ts
   bookings/  bookings.routes.ts  bookings.service.ts  bookings.schemas.ts
              bookings.repository.ts  booking.rules.ts
@@ -214,12 +216,23 @@ The `CHECK` constraint is a last safety net.
 - Register hashes the password with bcrypt (cost 10) and always gives the
   role `user`.
 - Login checks the hash and signs a JWT with `{ sub: userId, role }`. It
-  expires after `JWT_EXPIRES_IN`.
+  expires after `JWT_EXPIRES_IN`: a number plus `s`, `m`, `h` or `d`, such
+  as `1d` or `30 d`.
+- `token.service.ts` is the only file that knows about JWTs. It sets `iat`
+  and `exp`, and checks expiry, against the injected clock. jose would read
+  a string lifetime against the real clock.
+- Register inserts with `ON CONFLICT (email) DO NOTHING`. If nothing comes
+  back, the email is taken (`409`). The unique index decides, so two
+  registrations racing can't both succeed.
 - A wrong email and a wrong password give the same error, so the response
   never shows which emails are registered.
 - `requireAuth` verifies the token and puts `{ id, role }` on
   `req.user`. `requireAdmin` runs after it and checks
   `role === 'admin'`.
+- **Logging.** `errorHandler` logs unknown errors and never the request.
+  For a failed Drizzle query it logs only the SQL text and the driver's
+  message, code, table, column and constraint. It never logs `params` or
+  Postgres's `detail`, because either can hold a password hash.
 - Ownership of a booking is checked in the service, using the
   `user_id` stored on the booking.
 - Admins are created only by `npm run db:seed`, from `SEED_ADMIN_*`.

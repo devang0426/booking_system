@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Feature 03: auth API.
+- Feature 04: event admin API.
 
 ## Completed
 
@@ -34,6 +34,14 @@ Update this file after every meaningful implementation change.
   - Neon Pool client (`neon-serverless`) and a test factory that cleans up
     only its own rows.
   - 9 tests pass. No test rows are left in Neon after a run.
+- 2026-12-13: feature 03, auth API:
+  - `POST /api/auth/register` and `POST /api/auth/login` (bcrypt, jose
+    HS256), with `requireAuth`, `requireAdmin` and the shared error
+    plumbing (`AppError`, `validate`, `errorHandler`, `NotFoundError`).
+  - Found and fixed a log leak: failed DB queries would have logged
+    password hashes.
+  - 29 tests pass, with 97% line coverage. 33 commits, test before feat
+    for each rule.
 
 ## In Progress
 
@@ -41,7 +49,7 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Feature 03: auth API.
+- Feature 04: event admin API.
 
 ## Open Questions
 
@@ -111,5 +119,9 @@ otherwise.
 - Co-author trailer: only on commits the user names.
 - The Neon project and GitHub repo exist. Backend secrets live in
   `backend/.env.local` (git-ignored).
+- Vitest sometimes fails every file with "Cannot read properties of
+  undefined (reading 'config')" or "no tests", right after files are
+  written. A rerun passes. Likely the IDE or the Vite cache reading files
+  mid-write. If it keeps happening, capture the full output.
 - Feature 08: check that a module-level Neon Pool is fine on Vercel's Node
   runtime. The Neon README warns against it only on edge functions.

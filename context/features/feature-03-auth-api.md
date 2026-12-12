@@ -1,6 +1,6 @@
 # Feature 03: Auth API
 
-**Status:** Not started
+**Status:** Done (2026-12-13)
 **Depends on:** 02
 
 ## Goal
@@ -86,8 +86,54 @@ admin.
 
 ## Acceptance criteria
 
-- [ ] Every test in the test list passes, and each was written before its
+- [x] Every test in the test list passes, and each was written before its
       code.
-- [ ] No response or log ever contains a password or a hash.
-- [ ] The error shape matches `architecture.md` for every failure.
-- [ ] The git log shows test → feat (→ refactor) commits for this feature.
+- [x] No response or log ever contains a password or a hash.
+- [x] The error shape matches `architecture.md` for every failure.
+- [x] The git log shows test → feat (→ refactor) commits for this feature.
+
+## As built
+
+- **Test order.** Tests ran in the order 1, 3, 5, 2, 4, 6, 7, 8, 9, 10,
+  11, 12, so that each one failed against the code before it. Tests 3
+  (role ignored) and 11 (expired token) passed on the first run, because
+  earlier code already handled them. Their commit messages say so.
+- **Tests for 9–11** are in `test/http/require-auth.test.ts`, not the auth
+  API test. No route is protected until feature 04, so they mount
+  `requireAuth` on a small Express app with the real `errorHandler`. One
+  more test checks that a valid token sets `req.user = { id, role }`.
+- **Extra tests**, beyond the list:
+  - `validate` parses `params` and `query` (`test/http/validate.test.ts`).
+    Express 5 makes `req.query` a getter, so parsed values are set with
+    `Object.defineProperty`. `validate` collects errors from all parts
+    into one `400`.
+  - A body that isn't valid JSON returns `400 VALIDATION_FAILED`, not a
+    500.
+  - `errorHandler` never logs a password hash from a failed query
+    (`test/http/error-handler.test.ts`). This was a real leak: Drizzle's
+    query error puts the params in its message, and Postgres's `detail`
+    holds the whole failing row.
+- **Token lifetime.** `TokenService` converts `JWT_EXPIRES_IN` (number plus
+  `s`/`m`/`h`/`d`, spaces allowed) to seconds, and sets `iat`/`exp` from
+  the injected clock. jose would measure `'1d'` from the real clock.
+  `verify` also checks the payload with zod and accepts only HS256.
+- **Email taken** uses `INSERT … ON CONFLICT DO NOTHING`. The repository
+  returns `undefined`, and the service throws `EmailTakenError`. No race
+  between check and insert.
+- **`req.user` typing** augments `express-serve-static-core`, not
+  `express`. Route handlers' `req` is the core `Request`, so augmenting
+  `express` alone wouldn't type it.
+- **New files:** `auth.types.ts` (`Role`, `PublicUser`, `AuthUser`),
+  `shared/clock.ts` (`Clock`, `systemClock`), and test helpers `app.ts`
+  (`createTestApp`), `tokens.ts` (`testTokens`, `createTestTokens`) and
+  `clock.ts` (`fixedClock`).
+- `createApp` deps are `{ db, clock, tokens, passwordCost }`. The default
+  password cost is 10, and tests use 4.
+- `requireAdmin` passes `ForbiddenError` to `next()`, so the error handler
+  writes the 403 like any other error.
+- 404s now go through `NotFoundError` and the error handler.
+- Login validates the email only as a non-empty, trimmed, lowercased
+  string. A badly formed email gets the same `401` as an unknown one.
+- Not done (optional hardening): login with an unknown email skips bcrypt,
+  so it answers faster than a wrong password. Comparing against a dummy
+  hash would hide even that.

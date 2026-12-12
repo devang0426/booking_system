@@ -40,7 +40,10 @@
   `EventStartedError` and so on. Each one has a `status`, a `code` and a
   `message`. One `errorHandler` turns them into the error response from
   `architecture.md`. Unknown errors become a 500 with a generic message,
-  and are logged on the server.
+  and are logged on the server, without the request body, query params or
+  Postgres row details.
+- Middleware that rejects a request either throws an `AppError` or passes
+  one to `next()`. It never writes the error response itself.
 - Services never import Express. Repositories never throw HTTP errors.
 - Repositories return plain typed objects, not Drizzle query builders.
 - Seat changes always go through the repository's transaction methods
@@ -96,9 +99,16 @@
   - `*.api.test.ts`: Supertest against `createApp()` on Neon, covering
     status codes, response shapes and seat counts.
 - **Test helpers** live in `backend/test/helpers/`:
-  - `createTestUser()` and `createTestAdmin()` return a user and a token.
+  - `createTestApp(overrides)` builds the app with bcrypt cost 4 and
+    `testTokens`.
+  - `createTestUser()` and `createTestAdmin()` return `{ user, token }`.
+    The token works against `createTestApp()`.
+  - `createTestTokens(clock)` makes a token service with the test secret.
+    Pass a fixed clock to sign tokens in the past.
   - `createTestEvent(overrides)` makes an event.
-  - `fixedClock(date)` returns a clock frozen at that date.
+  - `fixedClock(iso)` returns a clock frozen at that time.
+  - `insertUser`, `insertEvent` and `insertBooking` write rows straight to
+    the DB.
   - Helpers record the IDs they create, and `cleanup()` deletes only those
     rows.
 - **Time:** tests pass a fixed clock. Tests never `sleep` or depend on the
@@ -132,7 +142,8 @@
   `booking.rules.ts`, `bookings.api.test.ts`.
 - React component files use PascalCase: `EventCard.tsx`.
 - A test sits next to the file it tests, except API tests, which go in
-  `backend/test/api/`.
+  `backend/test/api/`, middleware tests in `backend/test/http/`, and DB
+  constraint tests in `backend/test/db/`.
 - `backend/src/modules/<name>/`: everything for one resource (routes,
   schemas, service, repository, rules).
 - `backend/src/http/`: middleware shared by all modules.
