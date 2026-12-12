@@ -10,6 +10,9 @@ import { AuthService } from './modules/auth/auth.service.js';
 import { DEFAULT_PASSWORD_COST } from './modules/auth/password.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { UsersRepository } from './modules/auth/users.repository.js';
+import { EventsRepository } from './modules/events/events.repository.js';
+import { createEventsRouter } from './modules/events/events.routes.js';
+import { EventsService } from './modules/events/events.service.js';
 import { type Clock, systemClock } from './shared/clock.js';
 
 export type AppDeps = {
@@ -40,6 +43,7 @@ function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
 export function createApp(overrides: Partial<AppDeps> = {}): Express {
   const deps = resolveDeps(overrides);
   const authService = new AuthService(new UsersRepository(deps.db), deps.tokens, deps.passwordCost);
+  const eventsService = new EventsService(new EventsRepository(deps.db));
 
   const app = express();
 
@@ -50,6 +54,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Express {
     res.status(200).json({ status: 'ok' });
   });
   app.use('/api/auth', createAuthRouter(authService));
+  app.use('/api/events', createEventsRouter(eventsService));
 
   app.use(notFound);
   app.use(errorHandler);
