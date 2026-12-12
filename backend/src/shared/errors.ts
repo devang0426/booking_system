@@ -24,3 +24,10 @@ export class EmailTakenError extends AppError {
     super(409, 'EMAIL_TAKEN', 'An account with this email already exists.');
   }
 }
+
+export class InvalidCredentialsError extends AppError {
+  constructor() {
+    // One message for a wrong email and a wrong password, so it never reveals who is registered.
+    super(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
+  }
+}

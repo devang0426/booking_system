@@ -1,5 +1,5 @@
-import { EmailTakenError } from '../../shared/errors.js';
-import { hashPassword } from './password.js';
+import { EmailTakenError, InvalidCredentialsError } from '../../shared/errors.js';
+import { hashPassword, verifyPassword } from './password.js';
 import type { PublicUser } from './auth.types.js';
 import type { TokenService } from './token.service.js';
 import type { UsersRepository } from './users.repository.js';
@@ -30,6 +30,9 @@ export class AuthService {
 
   async login(input: LoginInput): Promise<AuthResult> {
     const found = await this.users.findByEmail(input.email);
+    if (!(await verifyPassword(input.password, found!.passwordHash))) {
+      throw new InvalidCredentialsError();
+    }
     const user: PublicUser = { id: found!.id, name: found!.name, email: found!.email, role: found!.role };
     const token = await this.tokens.sign({ id: user.id, role: user.role });
 
