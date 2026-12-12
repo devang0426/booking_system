@@ -27,4 +27,14 @@ describe('parseEnv', () => {
     expect(env.JWT_EXPIRES_IN).toBe('1d');
     expect(env.PORT).toBe(4000);
   });
+
+  it('treats empty values as not set, as left by copying .env.example', () => {
+    const source = { ...completeSource, JWT_EXPIRES_IN: '', PORT: '', CORS_ORIGIN: '' };
+
+    const env = parseEnv(source);
+
+    expect(env.JWT_EXPIRES_IN).toBe('1d');
+    expect(env.PORT).toBe(4000);
+    expect(env.CORS_ORIGIN).toBeUndefined();
+  });
 });
