@@ -4,11 +4,11 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Planning done. Implementation not started.
+- Building the backend API (features 02 to 08).
 
 ## Current Goal
 
-- Feature 01: repo and tooling.
+- Feature 02: database schema and env.
 
 ## Completed
 
@@ -17,6 +17,15 @@ Update this file after every meaningful implementation change.
     `ui-context.md` (ticket-stub theme, "Admit One") and
     `ai-workflow-rules.md`
   - `features/README.md` and `feature-01` to `feature-14`
+- 2026-12-13: feature 01, repo and tooling:
+  - Root `.gitignore`, `.gitattributes`, `.editorconfig` and Prettier
+    config. `README.md` rewritten as UTF-8.
+  - Backend: Express 5, TypeScript 6.0 strict (NodeNext), ESLint, Vitest
+    and Supertest. `GET /api/health` and a JSON 404 handler, tested first
+    (`test:` then `feat:` commits).
+  - Frontend: Vite 8, React 19, Tailwind 4, ESLint, Vitest and RTL. A
+    placeholder page shows "Admit One".
+  - Lint, test and build pass in both apps.
 
 ## In Progress
 
@@ -24,7 +33,7 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Feature 01: repo and tooling.
+- Feature 02: database schema and env.
 
 ## Open Questions
 
@@ -80,6 +89,9 @@ otherwise.
   storytelling, which this app doesn't have. Smooth-scroll libraries
   replace normal scrolling, which hurts keyboard and trackpad users on a
   dashboard.
+- **TypeScript 6.0 in both apps, not 7** (2026-12-13). typescript-eslint
+  supports only TypeScript `<6.1`, and the spec asks for ESLint. The
+  frontend drops the template's oxlint.
 - **Both apps on Vercel**, as two projects from one repo with separate
   root folders.
 

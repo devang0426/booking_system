@@ -4,13 +4,13 @@
 
 | Layer | Technology | Role |
 | ----- | ---------- | ---- |
-| Backend | Node 22 + TypeScript + Express 5 | REST API under `/api` |
+| Backend | Node 22 + TypeScript 6.0 + Express 5 | REST API under `/api` |
 | Database | Neon Postgres + Drizzle ORM | Users, events, bookings |
 | DB driver | `@neondatabase/serverless` Pool (`drizzle-orm/neon-serverless`) | Supports transactions, which booking and cancelling need |
 | Validation | zod | Checks every request body, query and param |
 | Auth | `bcryptjs` + `jose` (JWT, HS256) | Register, login, Bearer tokens |
 | Backend tests | Vitest + Supertest | Unit tests for rules, API tests on Neon |
-| Frontend | Vite + React 19 + TypeScript | Single-page app |
+| Frontend | Vite 8 + React 19 + TypeScript 6.0 | Single-page app |
 | Routing | React Router 7 | Client-side pages |
 | Server state | TanStack Query | Fetching, caching, refetch after mutations |
 | Styling | Tailwind CSS 4 + CSS variables | Design tokens from `ui-context.md` |
@@ -47,7 +47,7 @@ db/client.ts           # Neon Pool + Drizzle instance
 db/schema.ts           # tables, enums, inferred types
 shared/errors.ts       # AppError and one subclass per business rule
 shared/clock.ts        # Clock type: () => Date, so tests can set "now"
-http/                  # requireAuth, requireAdmin, validate, errorHandler
+http/                  # requireAuth, requireAdmin, validate, notFound, errorHandler
 modules/
   auth/      auth.routes.ts  auth.service.ts  auth.schemas.ts  users.repository.ts
   events/    events.routes.ts  events.service.ts  events.schemas.ts  events.repository.ts

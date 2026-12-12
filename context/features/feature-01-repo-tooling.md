@@ -1,6 +1,6 @@
 # Feature 01: Repo and tooling
 
-**Status:** Not started
+**Status:** Done (2026-12-13)
 **Depends on:** none
 
 ## Goal
@@ -63,7 +63,37 @@ yet, but every later feature has a safe place to land.
 
 ## Acceptance criteria
 
-- [ ] `npm run lint`, `npm test` and `npm run build` pass in `backend/`.
-- [ ] The same three pass in `frontend/`.
-- [ ] `README.md` is UTF-8 and shows correctly on GitHub.
-- [ ] No `.env` file is tracked by git.
+- [x] `npm run lint`, `npm test` and `npm run build` pass in `backend/`.
+- [x] The same three pass in `frontend/`.
+- [ ] `README.md` is UTF-8 and shows correctly on GitHub. (UTF-8 checked
+  locally; check how GitHub shows it after the push.)
+- [x] No `.env` file is tracked by git.
+
+## As built
+
+- The Vite template (create-vite 9) now ships oxlint and TypeScript 7. The
+  spec asks for ESLint, and typescript-eslint supports only TypeScript
+  `<6.1`. So the frontend uses ESLint (with react-hooks and react-refresh)
+  and TypeScript `~6.0`, the same as the backend.
+- Added a root `.gitattributes` (`* text=auto eol=lf`). The machine has
+  `core.autocrlf=true`, which would otherwise check files out as CRLF,
+  against `.editorconfig` and Prettier.
+- Root files went into the `chore: scaffold backend` commit, since the
+  commit plan has no commit of their own.
+- Prettier is config only (`.prettierrc.json`, `.prettierignore`). Neither
+  app installs it or has a `format` script. Run `npx prettier --check .`
+  from the root.
+- `AppDeps` is an empty type for now. ESLint allows unused parameters that
+  start with `_`, so `createApp(_deps)` keeps its signature.
+- The 404 handler is `src/http/not-found.ts`. It sends `{ error: { code:
+  'NOT_FOUND', message } }`.
+- CORS uses the default `cors()` for now. Feature 02 adds `CORS_ORIGIN` to
+  env, and feature 08 limits CORS to it.
+- `server.ts` reads `PORT` from `process.env` (default 4000) until feature
+  02 adds `config/env.ts`.
+- Frontend: the template boilerplate is gone. `App` is a named export (per
+  `code-standards.md`), and Tailwind is imported from
+  `src/styles/globals.css`. `strict: true` is set in both frontend
+  tsconfigs.
+- `backend/.env.example` also lists `PORT` and `SEED_USER_PASSWORD`, from
+  feature 02 and the features README.
