@@ -27,7 +27,12 @@ export const createEventSchema = eventInputSchema.extend({
 
 export type CreateEventBody = z.infer<typeof createEventSchema>;
 
-// PUT replaces every editable field. Seats change only through add-seats.
-export const updateEventSchema = eventInputSchema;
+// PUT replaces every editable field. Seats change only through add-seats, so
+// seatsAvailable is named with a pointer there, and any other extra key is rejected.
+export const updateEventSchema = eventInputSchema
+  .extend({
+    seatsAvailable: z.never({ error: 'Use add-seats to change seats.' }).optional(),
+  })
+  .strict();
 
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
