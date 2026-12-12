@@ -18,4 +18,13 @@ describe('parseEnv', () => {
 
     expect(parse).toThrow(/JWT_SECRET/);
   });
+
+  it('fills JWT_EXPIRES_IN and PORT with defaults when they are not set', () => {
+    const { JWT_EXPIRES_IN: _expires, PORT: _port, ...source } = completeSource;
+
+    const env = parseEnv(source);
+
+    expect(env.JWT_EXPIRES_IN).toBe('1d');
+    expect(env.PORT).toBe(4000);
+  });
 });
