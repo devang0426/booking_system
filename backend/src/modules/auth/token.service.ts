@@ -1,6 +1,8 @@
-import { SignJWT } from 'jose';
+import { jwtVerify, SignJWT } from 'jose';
+import { z } from 'zod';
 
 import type { Clock } from '../../shared/clock.js';
+import { UnauthenticatedError } from '../../shared/errors.js';
 import type { AuthUser } from './auth.types.js';
 
 const ALGORITHM = 'HS256';
@@ -15,6 +17,11 @@ function durationToSeconds(duration: string): number {
 
   return Number(match[1]) * SECONDS_PER_UNIT[match[2] as keyof typeof SECONDS_PER_UNIT];
 }
+
+const payloadSchema = z.object({
+  sub: z.string().min(1),
+  role: z.enum(['user', 'admin']),
+});
 
 function toEpochSeconds(date: Date): number {
   return Math.floor(date.getTime() / 1000);
@@ -48,5 +55,20 @@ export class TokenService {
       .setIssuedAt(issuedAt)
       .setExpirationTime(issuedAt + this.lifetimeSeconds)
       .sign(this.secret);
+  }
+
+  /** Returns who the token belongs to. Any bad, tampered or expired token is UNAUTHENTICATED. */
+  async verify(token: string): Promise<AuthUser> {
+    try {
+      const { payload } = await jwtVerify(token, this.secret, {
+        algorithms: [ALGORITHM],
+        currentDate: this.clock(),
+      });
+      const claims = payloadSchema.parse(payload);
+
+      return { id: claims.sub, role: claims.role };
+    } catch {
+      throw new UnauthenticatedError();
+    }
   }
 }
