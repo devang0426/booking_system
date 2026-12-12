@@ -104,4 +104,19 @@ describe('POST /api/auth/login', () => {
     expect(response.body.user).toEqual(registered.body.user);
     expect(response.body.token).toEqual(expect.any(String));
   });
+
+  it('returns 401 INVALID_CREDENTIALS for a wrong password', async () => {
+    const body = newUserBody();
+    await register(body);
+
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: body.email, password: 'wrong-password' });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error).toEqual({
+      code: 'INVALID_CREDENTIALS',
+      message: 'Email or password is incorrect.',
+    });
+  });
 });
