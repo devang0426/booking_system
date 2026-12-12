@@ -1,12 +1,18 @@
+import type { User } from '../../db/schema.js';
 import { EmailTakenError, InvalidCredentialsError } from '../../shared/errors.js';
-import { hashPassword, verifyPassword } from './password.js';
 import type { PublicUser } from './auth.types.js';
+import { hashPassword, verifyPassword } from './password.js';
 import type { TokenService } from './token.service.js';
 import type { UsersRepository } from './users.repository.js';
 
 export type RegisterInput = { name: string; email: string; password: string };
 export type LoginInput = { email: string; password: string };
 export type AuthResult = { user: PublicUser; token: string };
+
+// Drops the password hash, so it can't reach a response.
+function toPublicUser(user: User): PublicUser {
+  return { id: user.id, name: user.name, email: user.email, role: user.role };
+}
 
 export class AuthService {
   constructor(
@@ -28,12 +34,14 @@ export class AuthService {
     return { user, token };
   }
 
+  /** Logs in with email and password. A wrong email and a wrong password fail the same way. */
   async login(input: LoginInput): Promise<AuthResult> {
     const found = await this.users.findByEmail(input.email);
-    if (!(await verifyPassword(input.password, found!.passwordHash))) {
+    if (!found || !(await verifyPassword(input.password, found.passwordHash))) {
       throw new InvalidCredentialsError();
     }
-    const user: PublicUser = { id: found!.id, name: found!.name, email: found!.email, role: found!.role };
+
+    const user = toPublicUser(found);
     const token = await this.tokens.sign({ id: user.id, role: user.role });
 
     return { user, token };
