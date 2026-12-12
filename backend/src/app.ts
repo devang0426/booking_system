@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 
 import { parseEnv } from './config/env.js';
 import { type Db, db } from './db/client.js';
+import { errorHandler } from './http/error-handler.js';
 import { notFound } from './http/not-found.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
@@ -51,6 +52,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Express {
   app.use('/api/auth', createAuthRouter(authService));
 
   app.use(notFound);
+  app.use(errorHandler);
 
   return app;
 }
