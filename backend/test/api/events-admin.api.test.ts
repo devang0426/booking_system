@@ -1,0 +1,57 @@
+import request from 'supertest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
+
+import { db } from '../../src/db/client.js';
+import { createTestAdmin } from '../helpers/auth.js';
+import { createTestApp } from '../helpers/app.js';
+import { fixedClock } from '../helpers/clock.js';
+import { cleanup, created, uniqueSuffix } from '../helpers/factory.js';
+
+// "Now" for every test. Events in the bodies below start after it.
+const app = createTestApp({ clock: fixedClock('2026-12-01T00:00:00.000Z') });
+
+function newEventBody() {
+  return {
+    code: `JAZZ-${uniqueSuffix()}`.toUpperCase(),
+    name: 'Jazz Night',
+    venue: 'Blue Frog, Mumbai',
+    category: 'concert',
+    startsAt: '2027-03-01T19:30:00.000Z',
+    ticketPrice: 150000,
+    seatsAvailable: 120,
+  };
+}
+
+// Creates through the API and records the event, so cleanup() removes it.
+async function createEvent(token: string, body: Record<string, unknown>) {
+  const response = await request(app)
+    .post('/api/events')
+    .set('Authorization', `Bearer ${token}`)
+    .send(body);
+  const eventId: unknown = response.body?.event?.id;
+  if (typeof eventId === 'string') {
+    created.eventIds.push(eventId);
+  }
+
+  return response;
+}
+
+afterEach(async () => {
+  await cleanup();
+});
+
+afterAll(async () => {
+  await db.$client.end();
+});
+
+describe('POST /api/events', () => {
+  it('returns 201 with the new event for an admin', async () => {
+    const { token } = await createTestAdmin();
+    const body = newEventBody();
+
+    const response = await createEvent(token, body);
+
+    expect(response.status).toBe(201);
+    expect(response.body.event).toMatchObject({ id: expect.any(String), ...body });
+  });
+});
