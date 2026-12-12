@@ -43,3 +43,9 @@ export class ForbiddenError extends AppError {
     super(403, 'FORBIDDEN', "You don't have permission to do that.");
   }
 }
+
+export class NotFoundError extends AppError {
+  constructor() {
+    super(404, 'NOT_FOUND', 'The requested resource was not found.');
+  }
+}
