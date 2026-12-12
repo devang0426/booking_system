@@ -37,3 +37,9 @@ export class UnauthenticatedError extends AppError {
     super(401, 'UNAUTHENTICATED', 'Please log in to continue.');
   }
 }
+
+export class ForbiddenError extends AppError {
+  constructor() {
+    super(403, 'FORBIDDEN', "You don't have permission to do that.");
+  }
+}
