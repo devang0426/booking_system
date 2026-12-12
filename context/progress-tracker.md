@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Feature 02: database schema and env.
+- Feature 03: auth API.
 
 ## Completed
 
@@ -26,6 +26,14 @@ Update this file after every meaningful implementation change.
   - Frontend: Vite 8, React 19, Tailwind 4, ESLint, Vitest and RTL. A
     placeholder page shows "Admit One".
   - Lint, test and build pass in both apps.
+- 2026-12-13: feature 02, database schema and env:
+  - `parseEnv` (zod) with defaults, and empty values treated as not set.
+  - Drizzle schema for users, events and bookings, with checks, indexes
+    and `ON DELETE RESTRICT` on the event link. Migration `0000` is
+    applied to Neon.
+  - Neon Pool client (`neon-serverless`) and a test factory that cleans up
+    only its own rows.
+  - 9 tests pass. No test rows are left in Neon after a run.
 
 ## In Progress
 
@@ -33,7 +41,7 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Feature 02: database schema and env.
+- Feature 03: auth API.
 
 ## Open Questions
 
@@ -101,5 +109,7 @@ otherwise.
 - The repo already has `first commit` (2026-12-12 15:44). Its `README.md`
   is saved as UTF‑16; rewrite it as UTF‑8 in feature 01.
 - Co-author trailer: only on commits the user names.
-- The user still needs to create the Neon project, put both URLs into
-  `backend/.env`, and create the GitHub repo.
+- The Neon project and GitHub repo exist. Backend secrets live in
+  `backend/.env.local` (git-ignored).
+- Feature 08: check that a module-level Neon Pool is fine on Vercel's Node
+  runtime. The Neon README warns against it only on edge functions.

@@ -43,6 +43,7 @@ app.ts                 # createApp(): middleware, routes, error handler
 index.ts               # default-exports the app (Vercel entry)
 server.ts              # app.listen() for local dev only
 config/env.ts          # reads and validates env with zod
+config/load-env-file.ts # loads the first env file found (local dev and tests)
 db/client.ts           # Neon Pool + Drizzle instance
 db/schema.ts           # tables, enums, inferred types
 shared/errors.ts       # AppError and one subclass per business rule
@@ -166,9 +167,15 @@ Floats are never used for money.
 **Env (backend):**
 - `DATABASE_URL` (direct, for migrations)
 - `DATABASE_URL_POOLED` (runtime)
-- `JWT_SECRET`, `JWT_EXPIRES_IN` (default `1d`)
-- `CORS_ORIGIN`
-- `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`
+- `JWT_SECRET` (at least 32 characters), `JWT_EXPIRES_IN` (default `1d`)
+- `CORS_ORIGIN` (optional; local dev doesn't need it)
+- `PORT` (default 4000, local dev server only)
+- `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_PASSWORD`
+- An empty value counts as not set, so defaults still apply.
+- Locally, values come from the first file found. Tests try `.env.test`,
+  `.env.local`, then `.env`. The dev server and drizzle-kit try
+  `.env.local`, then `.env`. Shell variables always win. On Vercel they
+  come from the project settings.
 
 **Env (frontend):** `VITE_API_URL` only.
 
