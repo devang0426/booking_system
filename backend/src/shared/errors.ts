@@ -49,3 +49,9 @@ export class NotFoundError extends AppError {
     super(404, 'NOT_FOUND', 'The requested resource was not found.');
   }
 }
+
+export class EventCodeTakenError extends AppError {
+  constructor() {
+    super(409, 'EVENT_CODE_TAKEN', 'Another event already uses this code.');
+  }
+}
