@@ -1,12 +1,45 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 
+import { parseEnv } from './config/env.js';
+import { type Db, db } from './db/client.js';
 import { notFound } from './http/not-found.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { AuthService } from './modules/auth/auth.service.js';
+import { DEFAULT_PASSWORD_COST } from './modules/auth/password.js';
+import { TokenService } from './modules/auth/token.service.js';
+import { UsersRepository } from './modules/auth/users.repository.js';
+import { type Clock, systemClock } from './shared/clock.js';
 
-// Grows as features add dependencies (db, clock, tokens) from feature 02 on.
-export type AppDeps = Record<string, never>;
+export type AppDeps = {
+  db: Db;
+  clock: Clock;
+  tokens: TokenService;
+  passwordCost: number;
+};
 
-export function createApp(_deps: Partial<AppDeps> = {}): Express {
+function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
+  const clock = overrides.clock ?? systemClock;
+  const tokens =
+    overrides.tokens ??
+    new TokenService({
+      secret: parseEnv(process.env).JWT_SECRET,
+      expiresIn: parseEnv(process.env).JWT_EXPIRES_IN,
+      clock,
+    });
+
+  return {
+    db: overrides.db ?? db,
+    clock,
+    tokens,
+    passwordCost: overrides.passwordCost ?? DEFAULT_PASSWORD_COST,
+  };
+}
+
+export function createApp(overrides: Partial<AppDeps> = {}): Express {
+  const deps = resolveDeps(overrides);
+  const authService = new AuthService(new UsersRepository(deps.db), deps.tokens, deps.passwordCost);
+
   const app = express();
 
   app.use(cors());
@@ -15,6 +48,7 @@ export function createApp(_deps: Partial<AppDeps> = {}): Express {
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
   });
+  app.use('/api/auth', createAuthRouter(authService));
 
   app.use(notFound);
 
