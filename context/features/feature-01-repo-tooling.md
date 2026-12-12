@@ -65,8 +65,7 @@ yet, but every later feature has a safe place to land.
 
 - [x] `npm run lint`, `npm test` and `npm run build` pass in `backend/`.
 - [x] The same three pass in `frontend/`.
-- [ ] `README.md` is UTF-8 and shows correctly on GitHub. (UTF-8 checked
-  locally; check how GitHub shows it after the push.)
+- [x] `README.md` is UTF-8 and shows correctly on GitHub.
 - [x] No `.env` file is tracked by git.
 
 ## As built
