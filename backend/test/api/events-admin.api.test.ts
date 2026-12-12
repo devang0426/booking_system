@@ -54,4 +54,14 @@ describe('POST /api/events', () => {
     expect(response.status).toBe(201);
     expect(response.body.event).toMatchObject({ id: expect.any(String), ...body });
   });
+
+  it('trims and uppercases the event code', async () => {
+    const { token } = await createTestAdmin();
+    const suffix = uniqueSuffix();
+
+    const response = await createEvent(token, { ...newEventBody(), code: `  jazz-${suffix}  ` });
+
+    expect(response.status).toBe(201);
+    expect(response.body.event.code).toBe(`JAZZ-${suffix}`.toUpperCase());
+  });
 });
