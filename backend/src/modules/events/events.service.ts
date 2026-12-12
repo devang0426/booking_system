@@ -35,9 +35,7 @@ export class EventsService {
   /** Creates an event that starts in the future, with a code no other event uses. */
   async createEvent(input: CreateEventBody): Promise<Event> {
     assertStartsInFuture(input.startsAt, this.clock());
-    if (await this.events.findByCode(input.code)) {
-      throw new EventCodeTakenError();
-    }
+    await this.assertCodeFree(input.code);
 
     return withCodeTakenError(this.events.create(input));
   }
@@ -48,11 +46,7 @@ export class EventsService {
    */
   async updateEvent(id: string, input: UpdateEventBody): Promise<Event> {
     assertStartsInFuture(input.startsAt, this.clock());
-
-    const sameCode = await this.events.findByCode(input.code);
-    if (sameCode && sameCode.id !== id) {
-      throw new EventCodeTakenError();
-    }
+    await this.assertCodeFree(input.code, id);
 
     const event = await withCodeTakenError(
       this.events.update(id, { ...input, updatedAt: this.clock() }),
@@ -68,6 +62,14 @@ export class EventsService {
   async deleteEvent(id: string): Promise<void> {
     if (!(await this.events.delete(id))) {
       throw new NotFoundError();
+    }
+  }
+
+  // An event may keep its own code, so the event being updated is skipped.
+  private async assertCodeFree(code: string, eventId?: string): Promise<void> {
+    const holder = await this.events.findByCode(code);
+    if (holder && holder.id !== eventId) {
+      throw new EventCodeTakenError();
     }
   }
 }
