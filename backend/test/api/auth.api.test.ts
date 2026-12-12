@@ -1,0 +1,52 @@
+import request from 'supertest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
+
+import { db } from '../../src/db/client.js';
+import { createTestApp } from '../helpers/app.js';
+import { cleanup, created, uniqueSuffix } from '../helpers/factory.js';
+
+const app = createTestApp();
+
+// Registers through the API and records the new user, so cleanup() removes it.
+async function register(body: Record<string, unknown>) {
+  const response = await request(app).post('/api/auth/register').send(body);
+  const userId: unknown = response.body?.user?.id;
+  if (typeof userId === 'string') {
+    created.userIds.push(userId);
+  }
+
+  return response;
+}
+
+function newUserBody() {
+  return {
+    name: 'Asha Rao',
+    email: `asha-${uniqueSuffix()}@example.test`,
+    password: 'correct-horse',
+  };
+}
+
+afterEach(async () => {
+  await cleanup();
+});
+
+afterAll(async () => {
+  await db.$client.end();
+});
+
+describe('POST /api/auth/register', () => {
+  it('returns 201 with the new user and a token, without the password hash', async () => {
+    const body = newUserBody();
+
+    const response = await register(body);
+
+    expect(response.status).toBe(201);
+    expect(response.body.user).toEqual({
+      id: expect.any(String),
+      name: body.name,
+      email: body.email,
+      role: 'user',
+    });
+    expect(response.body.token).toEqual(expect.any(String));
+  });
+});
