@@ -46,10 +46,12 @@ config/env.ts          # reads and validates env with zod
 config/load-env-file.ts # loads the first env file found (local dev and tests)
 db/client.ts           # Neon Pool + Drizzle instance
 db/schema.ts           # tables, enums, inferred types
+db/errors.ts           # isUniqueViolation(error, constraint) for Drizzle query errors
 shared/errors.ts       # AppError and one subclass per business rule
 shared/clock.ts        # Clock type: () => Date, so tests can set "now"
 http/                  # requireAuth, requireAdmin, validate, notFound, errorHandler
                        # types.ts types req.user (augments express-serve-static-core)
+                       # and the validated request types (BodyRequest, IdRequest, IdBodyRequest)
 modules/
   auth/      auth.routes.ts  auth.service.ts  auth.schemas.ts  users.repository.ts
              auth.types.ts  token.service.ts  password.ts

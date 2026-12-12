@@ -141,6 +141,8 @@
 - Files use kebab-case, with a role suffix: `bookings.service.ts`,
   `booking.rules.ts`, `bookings.api.test.ts`.
 - React component files use PascalCase: `EventCard.tsx`.
+- Co-located `src/**/*.test.ts` files are excluded from the build
+  (`tsconfig.json`), so they never reach `dist/`.
 - A test sits next to the file it tests, except API tests, which go in
   `backend/test/api/`, middleware tests in `backend/test/http/`, and DB
   constraint tests in `backend/test/db/`.

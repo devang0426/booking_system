@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Feature 04: event admin API.
+- Feature 05: event list and search.
 
 ## Completed
 
@@ -42,6 +42,13 @@ Update this file after every meaningful implementation change.
     password hashes.
   - 29 tests pass, with 97% line coverage. 33 commits, test before feat
     for each rule.
+- 2026-12-13: feature 04, event admin API:
+  - `POST`, `PUT` and `DELETE /api/events`, admin only. Codes are trimmed,
+    uppercased, 3–20 characters and unique on create and update,
+    including when two requests race.
+  - Past start times are rejected on create and update, using the injected
+    clock. `PUT` can't change seats.
+  - 55 tests pass, with 98% line coverage on the events module.
 
 ## In Progress
 
@@ -49,7 +56,7 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Feature 04: event admin API.
+- Feature 05: event list and search.
 
 ## Open Questions
 

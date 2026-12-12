@@ -1,6 +1,6 @@
 # Feature 04: Event admin API
 
-**Status:** Not started
+**Status:** Done (2026-12-13)
 **Depends on:** 03
 
 ## Goal
@@ -80,7 +80,42 @@ Admins can create, update and delete events. Event codes stay unique.
 
 ## Acceptance criteria
 
-- [ ] Every test in the test list passes, and each was written before its
+- [x] Every test in the test list passes, and each was written before its
       code.
-- [ ] Every route is behind `requireAuth` and `requireAdmin`.
-- [ ] Codes are unique on both create and update, with a clear error.
+- [x] Every route is behind `requireAuth` and `requireAdmin`.
+- [x] Codes are unique on both create and update, with a clear error.
+
+## As built
+
+- **Passed on first run** (said so in their commit messages): 8 (keep own
+  code), 11 (booking totals unchanged), 13 and 15's 403 (`PUT` and `DELETE`
+  had `adminOnly` from the start, after test 6 set the pattern), and 12's
+  404 (the `Event | undefined` type forced handling a missing row). The
+  rest went red first.
+- **Extra tests:**
+  - Test 4 also rejects a code shorter than 3 characters. Codes must match
+    `^[A-Z0-9-]{3,20}$` after trim and uppercase (open question 6).
+  - Moving an event into the past on update returns `400` with a
+    `startsAt` detail (open question 9).
+  - `events.service.test.ts`: when `findByCode` sees no event but the
+    insert hits the unique index (two requests racing), the service throws
+    `EventCodeTakenError`.
+- **Race handling.** `src/db/errors.ts` has `isUniqueViolation(error,
+  constraint)`. The service wraps create and update in
+  `withCodeTakenError`, so the repository never throws HTTP errors.
+- **`seatsAvailable` on update** is a `z.never()` field with the message
+  "Use add-seats to change seats.", on a `.strict()` schema. The detail
+  names `seatsAvailable`, and any other unknown key is also rejected.
+- **`startsAt`** must be an ISO datetime with `Z` or an offset. It is
+  parsed to a `Date` in the schema. The future check is in the service and
+  uses the injected clock.
+- `updateEvent` sets `updatedAt` from the clock. Seats never change there.
+- The routes spread `...adminOnly` (`requireAuth`, `requireAdmin`). Passing
+  the array as a single argument breaks Express's handler type inference.
+- Validated request types (`BodyRequest`, `IdRequest`, `IdBodyRequest`)
+  now live in `src/http/types.ts`.
+- `tsconfig.json` excludes `src/**/*.test.ts` from the build. A failed
+  build before that fix emitted `test/helpers/clock.js`, which was
+  committed by mistake and then removed.
+- Deleting an event that has bookings fails with a `500` from `ON DELETE
+  RESTRICT` until feature 07 adds the `409 EVENT_HAS_BOOKINGS` guard.
