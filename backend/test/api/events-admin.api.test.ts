@@ -145,4 +145,31 @@ describe('PUT /api/events/:id', () => {
     expect(response.status).toBe(200);
     expect(response.body.event).toMatchObject({ id: event.id, ...changes, seatsAvailable: 50 });
   });
+
+  it('accepts the event keeping its own code', async () => {
+    const { token } = await createTestAdmin();
+    const event = await insertEvent();
+
+    const response = await updateEvent(token, event.id, {
+      ...editableFields(newEventBody()),
+      code: event.code.toLowerCase(),
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.event.code).toBe(event.code);
+  });
+
+  it("returns 409 EVENT_CODE_TAKEN when changing to another event's code", async () => {
+    const { token } = await createTestAdmin();
+    const event = await insertEvent();
+    const other = await insertEvent();
+
+    const response = await updateEvent(token, event.id, {
+      ...editableFields(newEventBody()),
+      code: other.code,
+    });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('EVENT_CODE_TAKEN');
+  });
 });
