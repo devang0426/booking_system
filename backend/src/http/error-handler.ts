@@ -5,7 +5,12 @@ import { AppError } from '../shared/errors.js';
 
 // express.json() reports a body it can't parse with this type.
 function isJsonParseError(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'type' in error && error.type === 'entity.parse.failed';
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'type' in error &&
+    error.type === 'entity.parse.failed'
+  );
 }
 
 function toAppError(error: unknown): AppError | undefined {
