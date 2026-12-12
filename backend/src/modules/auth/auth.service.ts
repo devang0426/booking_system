@@ -5,6 +5,7 @@ import type { TokenService } from './token.service.js';
 import type { UsersRepository } from './users.repository.js';
 
 export type RegisterInput = { name: string; email: string; password: string };
+export type LoginInput = { email: string; password: string };
 export type AuthResult = { user: PublicUser; token: string };
 
 export class AuthService {
@@ -22,6 +23,14 @@ export class AuthService {
       throw new EmailTakenError();
     }
 
+    const token = await this.tokens.sign({ id: user.id, role: user.role });
+
+    return { user, token };
+  }
+
+  async login(input: LoginInput): Promise<AuthResult> {
+    const found = await this.users.findByEmail(input.email);
+    const user: PublicUser = { id: found!.id, name: found!.name, email: found!.email, role: found!.role };
     const token = await this.tokens.sign({ id: user.id, role: user.role });
 
     return { user, token };

@@ -1,7 +1,7 @@
 import { type Request, Router } from 'express';
 
 import { validate } from '../../http/validate.js';
-import { type RegisterBody, registerSchema } from './auth.schemas.js';
+import { type LoginBody, loginSchema, type RegisterBody, registerSchema } from './auth.schemas.js';
 import type { AuthService } from './auth.service.js';
 
 type BodyRequest<Body> = Request<Record<string, string>, unknown, Body>;
@@ -17,6 +17,11 @@ export function createAuthRouter(auth: AuthService): Router {
       res.status(201).json(result);
     },
   );
+
+  router.post('/login', validate({ body: loginSchema }), async (req: BodyRequest<LoginBody>, res) => {
+    const result = await auth.login(req.body);
+    res.status(200).json(result);
+  });
 
   return router;
 }
