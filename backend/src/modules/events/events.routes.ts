@@ -14,6 +14,7 @@ import {
 import type { EventsService } from './events.service.js';
 
 type BodyRequest<Body> = Request<Record<string, string>, unknown, Body>;
+type IdRequest = Request<{ id: string }>;
 type IdBodyRequest<Body> = Request<{ id: string }, unknown, Body>;
 
 export function createEventsRouter(events: EventsService, tokens: TokenService): Router {
@@ -37,6 +38,16 @@ export function createEventsRouter(events: EventsService, tokens: TokenService):
     async (req: IdBodyRequest<UpdateEventBody>, res) => {
       const event = await events.updateEvent(req.params.id, req.body);
       res.status(200).json({ event });
+    },
+  );
+
+  router.delete(
+    '/:id',
+    ...adminOnly,
+    validate({ params: idParamSchema }),
+    async (req: IdRequest, res) => {
+      await events.deleteEvent(req.params.id);
+      res.status(204).end();
     },
   );
 

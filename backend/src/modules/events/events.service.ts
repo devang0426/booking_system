@@ -63,4 +63,8 @@ export class EventsService {
 
     return event;
   }
+
+  async deleteEvent(id: string): Promise<void> {
+    await this.events.delete(id);
+  }
 }
