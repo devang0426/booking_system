@@ -89,6 +89,15 @@ describe('POST /api/auth/register', () => {
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('EMAIL_TAKEN');
   });
+  it('returns 400 VALIDATION_FAILED for a body that is not valid JSON', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .set('Content-Type', 'application/json')
+      .send('{"name": "Asha",');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+  });
 });
 
 describe('POST /api/auth/login', () => {
