@@ -2,10 +2,27 @@ import type { ErrorRequestHandler } from 'express';
 
 import { AppError } from '../shared/errors.js';
 
-export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+// express.json() reports a body it can't parse with this type.
+function isJsonParseError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'type' in error && error.type === 'entity.parse.failed';
+}
+
+function toAppError(error: unknown): AppError | undefined {
   if (error instanceof AppError) {
-    res.status(error.status).json({
-      error: { code: error.code, message: error.message, details: error.details },
+    return error;
+  }
+  if (isJsonParseError(error)) {
+    return new AppError(400, 'VALIDATION_FAILED', 'The request body is not valid JSON.');
+  }
+
+  return undefined;
+}
+
+export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+  const appError = toAppError(error);
+  if (appError) {
+    res.status(appError.status).json({
+      error: { code: appError.code, message: appError.message, details: appError.details },
     });
     return;
   }
