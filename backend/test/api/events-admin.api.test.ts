@@ -1,11 +1,20 @@
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../src/db/client.js';
+import { bookings } from '../../src/db/schema.js';
 import { createTestAdmin, createTestUser } from '../helpers/auth.js';
 import { createTestApp } from '../helpers/app.js';
 import { fixedClock } from '../helpers/clock.js';
-import { cleanup, created, insertEvent, uniqueSuffix } from '../helpers/factory.js';
+import {
+  cleanup,
+  created,
+  insertBooking,
+  insertEvent,
+  insertUser,
+  uniqueSuffix,
+} from '../helpers/factory.js';
 
 // "Now" for every test. Events in the bodies below start after it.
 const app = createTestApp({ clock: fixedClock('2026-12-01T00:00:00.000Z') });
@@ -183,5 +192,32 @@ describe('PUT /api/events/:id', () => {
     expect(response.body.error.details).toEqual([
       { field: 'seatsAvailable', message: 'Use add-seats to change seats.' },
     ]);
+  });
+
+  it("doesn't change the total price of existing bookings when the price changes", async () => {
+    const { token } = await createTestAdmin();
+    const event = await insertEvent({ ticketPrice: 50000 });
+    const buyer = await insertUser();
+    const booking = await insertBooking({
+      userId: buyer.id,
+      eventId: event.id,
+      tickets: 2,
+      totalPrice: 100000,
+    });
+
+    await updateEvent(token, event.id, { ...editableFields(newEventBody()), ticketPrice: 90000 });
+
+    const [reread] = await db.select().from(bookings).where(eq(bookings.id, booking.id));
+    expect(reread.totalPrice).toBe(100000);
+  });
+
+  it('returns 403 FORBIDDEN for a user', async () => {
+    const { token } = await createTestUser();
+    const event = await insertEvent();
+
+    const response = await updateEvent(token, event.id, editableFields(newEventBody()));
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe('FORBIDDEN');
   });
 });
