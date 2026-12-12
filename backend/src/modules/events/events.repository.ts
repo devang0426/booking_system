@@ -34,7 +34,10 @@ export class EventsRepository {
 
   /** Returns false when no event has this ID. */
   async delete(id: string): Promise<boolean> {
-    const deleted = await this.db.delete(events).where(eq(events.id, id)).returning({ id: events.id });
+    const deleted = await this.db
+      .delete(events)
+      .where(eq(events.id, id))
+      .returning({ id: events.id });
 
     return deleted.length > 0;
   }

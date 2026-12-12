@@ -22,7 +22,9 @@ async function withCodeTakenError<T>(write: Promise<T>): Promise<T> {
 // Uses the injected clock, so this check lives here and not in zod.
 function assertStartsInFuture(startsAt: Date, now: Date): void {
   if (startsAt <= now) {
-    throw new ValidationError([{ field: 'startsAt', message: 'The event must start in the future.' }]);
+    throw new ValidationError([
+      { field: 'startsAt', message: 'The event must start in the future.' },
+    ]);
   }
 }
 

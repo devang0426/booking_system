@@ -124,11 +124,16 @@ describe('POST /api/events', () => {
     const { token } = await createTestAdmin();
 
     // The app's clock says 2026-12-01, so this is in the past.
-    const response = await createEvent(token, { ...newEventBody(), startsAt: '2026-11-30T19:30:00.000Z' });
+    const response = await createEvent(token, {
+      ...newEventBody(),
+      startsAt: '2026-11-30T19:30:00.000Z',
+    });
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_FAILED');
-    expect(response.body.error.details).toEqual([{ field: 'startsAt', message: expect.any(String) }]);
+    expect(response.body.error.details).toEqual([
+      { field: 'startsAt', message: expect.any(String) },
+    ]);
   });
 
   it('returns 403 FORBIDDEN for a user', async () => {
@@ -152,7 +157,11 @@ describe('PUT /api/events/:id', () => {
   it('returns 200 with the updated event for an admin', async () => {
     const { token } = await createTestAdmin();
     const event = await insertEvent({ seatsAvailable: 50 });
-    const changes = { ...editableFields(newEventBody()), name: 'Jazz Night, Encore', ticketPrice: 200000 };
+    const changes = {
+      ...editableFields(newEventBody()),
+      name: 'Jazz Night, Encore',
+      ticketPrice: 200000,
+    };
 
     const response = await updateEvent(token, event.id, changes);
 
@@ -258,7 +267,9 @@ describe('PUT /api/events/:id', () => {
     });
 
     expect(response.status).toBe(400);
-    expect(response.body.error.details).toEqual([{ field: 'startsAt', message: expect.any(String) }]);
+    expect(response.body.error.details).toEqual([
+      { field: 'startsAt', message: expect.any(String) },
+    ]);
   });
 });
 
