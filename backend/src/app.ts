@@ -43,7 +43,7 @@ function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
 export function createApp(overrides: Partial<AppDeps> = {}): Express {
   const deps = resolveDeps(overrides);
   const authService = new AuthService(new UsersRepository(deps.db), deps.tokens, deps.passwordCost);
-  const eventsService = new EventsService(new EventsRepository(deps.db));
+  const eventsService = new EventsService(new EventsRepository(deps.db), deps.clock);
 
   const app = express();
 

@@ -1,6 +1,7 @@
 import { DrizzleQueryError } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 
+import { fixedClock } from '../../../test/helpers/clock.js';
 import { EventCodeTakenError } from '../../shared/errors.js';
 import type { EventsRepository } from './events.repository.js';
 import { EventsService } from './events.service.js';
@@ -34,7 +35,7 @@ describe('EventsService.createEvent', () => {
         throw uniqueCodeViolation();
       },
     } as unknown as EventsRepository;
-    const service = new EventsService(events);
+    const service = new EventsService(events, fixedClock('2026-12-01T00:00:00.000Z'));
 
     const create = service.createEvent(eventInput);
 

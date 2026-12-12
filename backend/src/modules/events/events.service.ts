@@ -1,6 +1,7 @@
 import { isUniqueViolation } from '../../db/errors.js';
 import type { Event } from '../../db/schema.js';
-import { EventCodeTakenError } from '../../shared/errors.js';
+import type { Clock } from '../../shared/clock.js';
+import { EventCodeTakenError, ValidationError } from '../../shared/errors.js';
 import type { CreateEventBody } from './events.schemas.js';
 import type { EventsRepository } from './events.repository.js';
 
@@ -18,11 +19,22 @@ async function withCodeTakenError<T>(write: Promise<T>): Promise<T> {
   }
 }
 
-export class EventsService {
-  constructor(private readonly events: EventsRepository) {}
+// Uses the injected clock, so this check lives here and not in zod.
+function assertStartsInFuture(startsAt: Date, now: Date): void {
+  if (startsAt <= now) {
+    throw new ValidationError([{ field: 'startsAt', message: 'The event must start in the future.' }]);
+  }
+}
 
-  /** Creates an event. Its code must not be used by any other event. */
+export class EventsService {
+  constructor(
+    private readonly events: EventsRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  /** Creates an event that starts in the future, with a code no other event uses. */
   async createEvent(input: CreateEventBody): Promise<Event> {
+    assertStartsInFuture(input.startsAt, this.clock());
     if (await this.events.findByCode(input.code)) {
       throw new EventCodeTakenError();
     }
