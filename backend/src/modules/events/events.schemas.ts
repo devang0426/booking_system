@@ -36,3 +36,5 @@ export const updateEventSchema = eventInputSchema
   .strict();
 
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
+
+export const idParamSchema = z.object({ id: z.uuid() });
