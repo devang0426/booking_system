@@ -42,8 +42,13 @@ export class EventsService {
     return withCodeTakenError(this.events.create(input));
   }
 
-  /** Replaces an event's details. Its code may stay, but not match another event's. Seats never change here. */
+  /**
+   * Replaces an event's details. It must still start in the future, and its code may stay
+   * but not match another event's. Seats never change here.
+   */
   async updateEvent(id: string, input: UpdateEventBody): Promise<Event> {
+    assertStartsInFuture(input.startsAt, this.clock());
+
     const sameCode = await this.events.findByCode(input.code);
     if (sameCode && sameCode.id !== id) {
       throw new EventCodeTakenError();
