@@ -1,10 +1,9 @@
-import { type Request, Router } from 'express';
+import { Router } from 'express';
 
+import type { BodyRequest } from '../../http/types.js';
 import { validate } from '../../http/validate.js';
 import { type LoginBody, loginSchema, type RegisterBody, registerSchema } from './auth.schemas.js';
 import type { AuthService } from './auth.service.js';
-
-type BodyRequest<Body> = Request<Record<string, string>, unknown, Body>;
 
 export function createAuthRouter(auth: AuthService): Router {
   const router = Router();

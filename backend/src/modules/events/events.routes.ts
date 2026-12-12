@@ -1,7 +1,8 @@
-import { type Request, Router } from 'express';
+import { Router } from 'express';
 
 import { requireAdmin } from '../../http/require-admin.js';
 import { requireAuth } from '../../http/require-auth.js';
+import type { BodyRequest, IdBodyRequest, IdRequest } from '../../http/types.js';
 import { validate } from '../../http/validate.js';
 import type { TokenService } from '../auth/token.service.js';
 import {
@@ -12,10 +13,6 @@ import {
   updateEventSchema,
 } from './events.schemas.js';
 import type { EventsService } from './events.service.js';
-
-type BodyRequest<Body> = Request<Record<string, string>, unknown, Body>;
-type IdRequest = Request<{ id: string }>;
-type IdBodyRequest<Body> = Request<{ id: string }, unknown, Body>;
 
 export function createEventsRouter(events: EventsService, tokens: TokenService): Router {
   const router = Router();
