@@ -1,0 +1,23 @@
+import { z } from 'zod';
+
+const envSchema = z.object({
+  DATABASE_URL_POOLED: z.url(),
+  JWT_SECRET: z.string().min(32),
+  JWT_EXPIRES_IN: z.string(),
+  CORS_ORIGIN: z.url().optional(),
+  PORT: z.coerce.number().int().positive(),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+/** Validates env vars at startup, so a missing key fails loudly by name. */
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(source);
+
+  if (!result.success) {
+    const problems = result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+    throw new Error(`Invalid environment variables:\n  ${problems.join('\n  ')}`);
+  }
+
+  return result.data;
+}
