@@ -3,19 +3,26 @@ import { z } from 'zod';
 import { categoryEnum } from '../../db/schema.js';
 
 // Stored uppercase, so "jazz-01" and "JAZZ-01" are the same code.
-const codeSchema = z.string().trim().toUpperCase();
+const codeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z0-9-]{3,20}$/, 'Use 3 to 20 letters, digits or dashes.');
+
+// Money is whole paise, never a fraction.
+const paiseSchema = z.number().int().min(0);
 
 export const eventInputSchema = z.object({
   code: codeSchema,
-  name: z.string(),
-  venue: z.string(),
+  name: z.string().trim().min(1),
+  venue: z.string().trim().min(1),
   category: z.enum(categoryEnum.enumValues),
   startsAt: z.iso.datetime({ offset: true }).transform((value) => new Date(value)),
-  ticketPrice: z.number(),
+  ticketPrice: paiseSchema,
 });
 
 export const createEventSchema = eventInputSchema.extend({
-  seatsAvailable: z.number(),
+  seatsAvailable: z.number().int().min(0),
 });
 
 export type CreateEventBody = z.infer<typeof createEventSchema>;
