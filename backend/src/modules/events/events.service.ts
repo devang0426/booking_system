@@ -42,9 +42,16 @@ export class EventsService {
     return withCodeTakenError(this.events.create(input));
   }
 
-  /** Replaces an event's details. Seats are never changed here. */
+  /** Replaces an event's details. Its code may stay, but not match another event's. Seats never change here. */
   async updateEvent(id: string, input: UpdateEventBody): Promise<Event> {
-    const event = await this.events.update(id, { ...input, updatedAt: this.clock() });
+    const sameCode = await this.events.findByCode(input.code);
+    if (sameCode && sameCode.id !== id) {
+      throw new EventCodeTakenError();
+    }
+
+    const event = await withCodeTakenError(
+      this.events.update(id, { ...input, updatedAt: this.clock() }),
+    );
     if (!event) {
       throw new NotFoundError();
     }
