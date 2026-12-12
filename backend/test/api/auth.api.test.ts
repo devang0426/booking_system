@@ -69,4 +69,14 @@ describe('POST /api/auth/register', () => {
     const fields = response.body.error.details.map((detail: { field: string }) => detail.field);
     expect(fields.sort()).toEqual(['email', 'name', 'password']);
   });
+
+  it('trims and lowercases the email', async () => {
+    const suffix = uniqueSuffix();
+    const body = { ...newUserBody(), email: `  Mixed.Case-${suffix}@Example.TEST  ` };
+
+    const response = await register(body);
+
+    expect(response.status).toBe(201);
+    expect(response.body.user.email).toBe(`mixed.case-${suffix}@example.test`);
+  });
 });
