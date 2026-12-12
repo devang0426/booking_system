@@ -64,7 +64,10 @@ export class EventsService {
     return event;
   }
 
+  /** Deletes an event. The guard for events with bookings comes with bookings (feature 07). */
   async deleteEvent(id: string): Promise<void> {
-    await this.events.delete(id);
+    if (!(await this.events.delete(id))) {
+      throw new NotFoundError();
+    }
   }
 }
