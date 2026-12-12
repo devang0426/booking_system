@@ -4,6 +4,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../src/db/client.js';
 import { bookings } from '../../src/db/schema.js';
+import { EventsRepository } from '../../src/modules/events/events.repository.js';
 import { createTestAdmin, createTestUser } from '../helpers/auth.js';
 import { createTestApp } from '../helpers/app.js';
 import { fixedClock } from '../helpers/clock.js';
@@ -55,6 +56,10 @@ function editableFields(body: ReturnType<typeof newEventBody>) {
   const { seatsAvailable: _seats, ...fields } = body;
 
   return fields;
+}
+
+function deleteEvent(token: string, id: string) {
+  return request(app).delete(`/api/events/${id}`).set('Authorization', `Bearer ${token}`);
 }
 
 afterEach(async () => {
@@ -254,5 +259,17 @@ describe('PUT /api/events/:id', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.error.details).toEqual([{ field: 'startsAt', message: expect.any(String) }]);
+  });
+});
+
+describe('DELETE /api/events/:id', () => {
+  it('returns 204 for an admin, and the event is gone', async () => {
+    const { token } = await createTestAdmin();
+    const event = await insertEvent();
+
+    const response = await deleteEvent(token, event.id);
+
+    expect(response.status).toBe(204);
+    expect(await new EventsRepository(db).findById(event.id)).toBeUndefined();
   });
 });
