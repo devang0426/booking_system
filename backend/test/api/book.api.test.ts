@@ -105,4 +105,15 @@ describe('POST /api/events/:id/book', () => {
     });
     expect(await seatsOf(event.id)).toBe(3);
   });
+
+  it('returns 409 EVENT_STARTED for an event that has started, and leaves the seats alone', async () => {
+    const { token } = await createTestUser();
+    const event = await insertEvent({ startsAt: new Date(NOW), seatsAvailable: 10 });
+
+    const response = await book(token, event.id, { tickets: 1 });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('EVENT_STARTED');
+    expect(await seatsOf(event.id)).toBe(10);
+  });
 });
