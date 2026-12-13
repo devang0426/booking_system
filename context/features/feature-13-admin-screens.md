@@ -1,6 +1,6 @@
 # Feature 13: Admin screens
 
-**Status:** Not started
+**Status:** Code done (2026-12-13); live API check pending
 **Depends on:** 11
 
 ## Goal
@@ -53,8 +53,48 @@ Admins can add, edit and delete events, and add seats, from the browser.
 
 ## Acceptance criteria
 
-- [ ] Every test in the test list passes.
+- [x] Every test in the test list passes.
 - [ ] Against the live API, an admin creates, edits, adds seats to, and
-      deletes an event.
-- [ ] A user can't reach `/admin/events`: they are redirected to `/`, and
-      the API returns `403` anyway.
+      deletes an event. *Blocked: there's no admin until feature 08 seeds
+      one, and the frontend needs `VITE_API_URL=http://localhost:4000`.*
+- [x] A user can't reach `/admin/events`: they are redirected to `/`, and
+      the API returns `403` anyway. *The redirect is covered by the guard
+      and App tests (feature 09). The `403` is covered by the backend API
+      tests (feature 04).*
+
+## As built
+
+- **File split:** `toEventInput` lives in `eventFormValues.ts` (with the
+  form's type, `toFormValues` for the edit prefill, and `emptyEventForm`),
+  not in `EventForm.tsx`. Keeping non-components out of `.tsx` files keeps
+  the react-refresh lint rule quiet. `eventFormValidation.ts` holds
+  `validateEventForm(values, mode, now)`.
+- **The form's fields use the API's names** (`code`, `name`, `venue`,
+  `category`, `startsAt`, `ticketPrice`, `seatsAvailable`). So a server
+  `details[].field` lands under the field of the same name, and
+  `EVENT_CODE_TAKEN` goes under **Event code**. Other server errors show
+  above the form. Client errors win over server ones until the next submit.
+- **Client checks mirror the server:** a code of 3–20 letters, digits or
+  dashes; name, venue and category required; a start in the future; a
+  price that is an amount and not negative; on create, seats a whole
+  number of 0 or more. Edit has no seats field: seats change only through
+  Add seats.
+- `datetime-local` has no offset, so `new Date(value)` reads it as the
+  admin's local time. `toFormValues` writes the event back in local time,
+  and `paiseToRupees` (new in `lib/money.ts`) writes the price as "1499" or
+  "1499.50".
+- **Add seats** takes a whole number from 1 to 10,000 (the server's cap).
+  Toast: "Added 50 seats to Jazz Night".
+- **Delete** asks "Delete Jazz Night?", and shows the server's reason on
+  `409 EVENT_HAS_BOOKINGS`, keeping the dialog open.
+- Each admin mutation invalidates `['events']`, through one small
+  `useEventsMutation` helper in `api/admin.ts`.
+- The page renders the table from `md:` up and the cards below, choosing
+  with `useMediaQuery` rather than CSS. That keeps one set of action
+  buttons in the accessibility tree. The action buttons are icon-only,
+  with labels like "Edit Jazz Night".
+- The last placeholder route is gone, so `features/placeholder/` was
+  deleted.
+- `test/api-mock.ts` (`stubFetch`, `jsonResponse`, `errorResponse`,
+  `fetchCalls`) is new. Earlier test files still define their own helpers.
+- 28 tests in `features/admin`; 123 in the frontend.

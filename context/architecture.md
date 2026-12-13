@@ -88,7 +88,7 @@ way and pass a fixed clock.
 ```
 main.tsx, App.tsx      # providers + router (AppRoutes is exported for tests)
 api/                   # client.ts (fetch + token + error parsing), types.ts, query-client.ts,
-                       # query-keys.ts, auth.ts, events.ts, bookings.ts
+                       # query-keys.ts, auth.ts, events.ts, bookings.ts, admin.ts
 auth/                  # AuthProvider (also `sessionExpired`, set by the 401 handler), useAuth,
                        # RequireAuth, RequireAdmin,
                        # session-storage.ts (the `admitone.session` localStorage key)
@@ -97,15 +97,17 @@ features/
                        # user on), FormAlert, validation.ts (mirrors the server's rules)
   events/              # EventsPage, EventCard, EventFilters, BookDialog
   bookings/            # MyBookingsPage, BookingRow
-  admin/               # AdminEventsPage, EventForm, AddSeatsDialog, DeleteEventDialog
+  admin/               # AdminEventsPage, EventForm, AddSeatsDialog, DeleteEventDialog,
+                       # eventFormValues.ts (form <-> API), eventFormValidation.ts
 components/ui/         # Button, Input, Select, Field, Dialog, Badge, CategoryChip, Stamp,
                        # Skeleton, EmptyState, ErrorPanel, Toaster
 components/layout/     # AppShell, NavBar
-lib/                   # cn(), money (formatPrice, rupeesToPaise), dates (formatEventDate),
+lib/                   # cn(), money (formatPrice, rupeesToPaise, paiseToRupees), dates (formatEventDate),
                        # event-status, motion values, categories, useMediaQuery, useNow
 styles/globals.css     # Tailwind + design tokens + fonts + .ticket-notch
 test/                  # setup.ts, render.tsx (renderWithProviders, makeSession),
-                       # factories.ts (makeEvent, makeMyBooking)
+                       # factories.ts (makeEvent, makeMyBooking), api-mock.ts (stubFetch,
+                       # jsonResponse, errorResponse, fetchCalls)
 ```
 
 - `apiFetch` reads the token from the saved session on every call, so it never
