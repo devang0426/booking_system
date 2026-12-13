@@ -90,7 +90,9 @@ describe('POST /api/events/:id/book', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_FAILED');
-    expect(response.body.error.details).toEqual([{ field: 'tickets', message: expect.any(String) }]);
+    expect(response.body.error.details).toEqual([
+      { field: 'tickets', message: expect.any(String) },
+    ]);
     expect(await seatsOf(event.id)).toBe(10);
   });
 
