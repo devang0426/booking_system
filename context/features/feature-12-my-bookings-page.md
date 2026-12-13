@@ -1,6 +1,6 @@
 # Feature 12: My Bookings page
 
-**Status:** Not started
+**Status:** Code done (2026-12-13); live API check pending
 **Depends on:** 11
 
 ## Goal
@@ -48,6 +48,34 @@ says can still be cancelled.
 
 ## Acceptance criteria
 
-- [ ] Every test in the test list passes.
+- [x] Every test in the test list passes.
 - [ ] Cancelling against the live API flips the stamp and returns the
-      seats on the events page.
+      seats on the events page. *Blocked, like feature 11's live check,
+      until feature 08 seeds events and the frontend has
+      `VITE_API_URL=http://localhost:4000`.*
+
+## As built
+
+- **Cancel shows only when the server's `canCancel` is true.** The browser
+  never works out the rule. The button reads **Cancel booking** (the
+  ui-context voice). The confirmation asks "Cancel this booking?", says
+  which tickets and event, and offers **Keep booking** or **Yes, cancel**
+  ("Cancelling…" while it runs).
+- `useCancelBooking` invalidates `['bookings']` and `['events']` on
+  success, since the seats go back on sale. On a `409` it refetches the
+  bookings too, because our `canCancel` is stale.
+- A server refusal (e.g. `EVENT_STARTED`) shows in the dialog, which stays
+  open. Closing the dialog clears the error.
+- **Stamp landing:** `BookingRow` remembers the status it last showed. When
+  that flips to `cancelled`, it renders `<Stamp land>`, which springs from
+  `scale: 1.4, rotate: 0, opacity: 0` to `rotate: -6`. A booking loaded
+  already cancelled gets the plain stamp. With `land`, Motion owns rotation
+  and opacity: Tailwind 4's `-rotate-6` sets the CSS `rotate` property,
+  which would add to Motion's transform.
+- A confirmed booking whose event has started keeps its CONFIRMED stamp,
+  with no Cancel button.
+- Query keys now live in `api/query-keys.ts` (`eventKeys`, `bookingKeys`),
+  so either module can refresh the other's queries without an import
+  cycle. My bookings is `['bookings', 'me']`.
+- `test/factories.ts` gained `makeMyBooking`.
+- 9 tests in `features/bookings`; 92 in the frontend.

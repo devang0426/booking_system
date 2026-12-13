@@ -41,7 +41,8 @@ p4/
 ```
 app.ts                 # createApp(): middleware, routes, error handler
 index.ts               # default-exports the app (Vercel entry)
-server.ts              # app.listen() for local dev only
+server.ts              # app.listen() for local dev only. Its first import,
+                       # config/load-local-env.ts, loads .env.local before db/client.ts reads it
 config/env.ts          # reads and validates env with zod
 config/load-env-file.ts # loads the first env file found (local dev and tests)
 db/client.ts           # Neon Pool + Drizzle instance
@@ -87,11 +88,13 @@ way and pass a fixed clock.
 ```
 main.tsx, App.tsx      # providers + router (AppRoutes is exported for tests)
 api/                   # client.ts (fetch + token + error parsing), types.ts, query-client.ts,
-                       # auth.ts, events.ts, bookings.ts
-auth/                  # AuthProvider, useAuth, RequireAuth, RequireAdmin,
+                       # query-keys.ts, auth.ts, events.ts, bookings.ts
+auth/                  # AuthProvider (also `sessionExpired`, set by the 401 handler), useAuth,
+                       # RequireAuth, RequireAdmin,
                        # session-storage.ts (the `admitone.session` localStorage key)
 features/
-  auth/                # LoginPage, RegisterPage
+  auth/                # LoginPage, RegisterPage, AuthLayout (two columns; sends a logged-in
+                       # user on), FormAlert, validation.ts (mirrors the server's rules)
   events/              # EventsPage, EventCard, EventFilters, BookDialog
   bookings/            # MyBookingsPage, BookingRow
   admin/               # AdminEventsPage, EventForm, AddSeatsDialog, DeleteEventDialog
@@ -102,7 +105,7 @@ lib/                   # cn(), money (formatPrice, rupeesToPaise), dates (format
                        # event-status, motion values, categories, useMediaQuery, useNow
 styles/globals.css     # Tailwind + design tokens + fonts + .ticket-notch
 test/                  # setup.ts, render.tsx (renderWithProviders, makeSession),
-                       # factories.ts (makeEvent)
+                       # factories.ts (makeEvent, makeMyBooking)
 ```
 
 - `apiFetch` reads the token from the saved session on every call, so it never
