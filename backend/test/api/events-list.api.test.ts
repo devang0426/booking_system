@@ -99,4 +99,11 @@ describe('GET /api/events/search', () => {
     expect(response.status).toBe(200);
     expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} Late Night JAZZ`]);
   });
+
+  it('returns 401 without a token', async () => {
+    const response = await request(app).get('/api/events/search');
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
+  });
 });
