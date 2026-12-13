@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, gte, ilike, lte, type SQL, sql } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
-import { type Event, events, type NewEvent } from '../../db/schema.js';
+import { bookings, type Event, events, type NewEvent } from '../../db/schema.js';
 import type { SearchQuery } from './events.schemas.js';
 
 // A LIKE pattern for "contains value". Backslash is LIKE's escape character, so it is
@@ -85,6 +85,16 @@ export class EventsRepository {
       .returning();
 
     return event;
+  }
+
+  async hasConfirmedBookings(id: string): Promise<boolean> {
+    const [confirmed] = await this.db
+      .select({ id: bookings.id })
+      .from(bookings)
+      .where(and(eq(bookings.eventId, id), eq(bookings.status, 'confirmed')))
+      .limit(1);
+
+    return confirmed !== undefined;
   }
 
   /** Returns false when no event has this ID. */

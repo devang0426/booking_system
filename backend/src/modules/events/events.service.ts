@@ -1,7 +1,12 @@
 import { isUniqueViolation } from '../../db/errors.js';
 import type { Event } from '../../db/schema.js';
 import type { Clock } from '../../shared/clock.js';
-import { EventCodeTakenError, NotFoundError, ValidationError } from '../../shared/errors.js';
+import {
+  EventCodeTakenError,
+  EventHasBookingsError,
+  NotFoundError,
+  ValidationError,
+} from '../../shared/errors.js';
 import type { CreateEventBody, SearchQuery, UpdateEventBody } from './events.schemas.js';
 import type { EventsRepository } from './events.repository.js';
 
@@ -80,8 +85,11 @@ export class EventsService {
     return event;
   }
 
-  /** Deletes an event. The guard for events with bookings comes with bookings (feature 07). */
+  /** Deletes an event, but never one with confirmed bookings, so no live booking is lost. */
   async deleteEvent(id: string): Promise<void> {
+    if (await this.events.hasConfirmedBookings(id)) {
+      throw new EventHasBookingsError();
+    }
     if (!(await this.events.delete(id))) {
       throw new NotFoundError();
     }

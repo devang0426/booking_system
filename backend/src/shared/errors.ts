@@ -82,3 +82,9 @@ export class BookingAlreadyCancelledError extends AppError {
     super(409, 'BOOKING_ALREADY_CANCELLED', 'This booking is already cancelled.');
   }
 }
+
+export class EventHasBookingsError extends AppError {
+  constructor() {
+    super(409, 'EVENT_HAS_BOOKINGS', "This event has confirmed bookings, so it can't be deleted.");
+  }
+}
