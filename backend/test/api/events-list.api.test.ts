@@ -63,4 +63,14 @@ describe('GET /api/events', () => {
       `${tag} Third`,
     ]);
   });
+
+  it('still lists a sold-out future event, with no seats available', async () => {
+    const tag = uniqueTag();
+    const soldOut = await insertEvent({ name: `${tag} Sold out`, seatsAvailable: 0 });
+
+    const response = await listEvents();
+
+    const listed = response.body.events.find((event: { id: string }) => event.id === soldOut.id);
+    expect(listed).toMatchObject({ name: `${tag} Sold out`, seatsAvailable: 0 });
+  });
 });
