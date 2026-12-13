@@ -127,4 +127,15 @@ describe('assertCanCancel', () => {
 
     expect(cancel).toThrow(BookingAlreadyCancelledError);
   });
+
+  it.each([
+    ['at now', '2026-12-01T00:00:00.000Z'],
+    ['before now', '2026-11-30T23:59:59.000Z'],
+  ])('throws EventStartedError when the event starts %s', (_case, startsAt) => {
+    const event = eventWith({ startsAt: new Date(startsAt) });
+
+    const cancel = () => assertCanCancel(bookingWith(), event, OWNER_ID, NOW);
+
+    expect(cancel).toThrow(EventStartedError);
+  });
 });
