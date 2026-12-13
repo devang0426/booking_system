@@ -16,9 +16,10 @@ import type { EventsService } from './events.service.js';
 
 export function createEventsRouter(events: EventsService, tokens: TokenService): Router {
   const router = Router();
-  const adminOnly = [requireAuth(tokens), requireAdmin];
+  const signedIn = requireAuth(tokens);
+  const adminOnly = [signedIn, requireAdmin];
 
-  router.get('/', async (_req, res) => {
+  router.get('/', signedIn, async (_req, res) => {
     const upcoming = await events.listUpcoming();
     res.status(200).json({ events: upcoming });
   });
