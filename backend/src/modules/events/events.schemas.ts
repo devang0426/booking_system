@@ -40,8 +40,9 @@ export const updateEventSchema = eventInputSchema
 
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
 
+// Whole seats only, and a cap so a typo can't add millions.
 export const addSeatsSchema = z.object({
-  seats: z.number(),
+  seats: z.number().int().min(1).max(10000),
 });
 
 export type AddSeatsBody = z.infer<typeof addSeatsSchema>;
