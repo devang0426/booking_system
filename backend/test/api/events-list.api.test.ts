@@ -269,6 +269,20 @@ describe('GET /api/events/search', () => {
     expect(namesWithTag(response.body.events, tag)).toEqual([tag]);
   });
 
+  it('returns the same events as the list when no filters are given', async () => {
+    const tag = uniqueTag();
+    await insertEvent({ name: `${tag} Later`, startsAt: new Date('2027-02-01T18:00:00.000Z') });
+    await insertEvent({ name: `${tag} Sooner`, startsAt: new Date('2027-01-01T18:00:00.000Z') });
+    await insertEvent({ name: `${tag} Past`, startsAt: new Date('2026-11-01T18:00:00.000Z') });
+
+    const listed = await listEvents();
+    const searched = await searchEvents({});
+
+    expect(searched.status).toBe(200);
+    expect(namesWithTag(searched.body.events, tag)).toEqual([`${tag} Sooner`, `${tag} Later`]);
+    expect(namesWithTag(searched.body.events, tag)).toEqual(namesWithTag(listed.body.events, tag));
+  });
+
   it('returns 401 without a token', async () => {
     const response = await request(app).get('/api/events/search');
 
