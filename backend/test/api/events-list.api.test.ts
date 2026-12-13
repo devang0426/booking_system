@@ -125,6 +125,26 @@ describe('GET /api/events/search', () => {
     }
   });
 
+  it('returns events from "from" to "to", including both ends', async () => {
+    const tag = uniqueTag();
+    const from = '2027-01-01T10:00:00.000Z';
+    const to = '2027-01-31T10:00:00.000Z';
+    await insertEvent({ name: `${tag} Before`, startsAt: new Date('2027-01-01T09:59:59.000Z') });
+    await insertEvent({ name: `${tag} At from`, startsAt: new Date(from) });
+    await insertEvent({ name: `${tag} Inside`, startsAt: new Date('2027-01-15T10:00:00.000Z') });
+    await insertEvent({ name: `${tag} At to`, startsAt: new Date(to) });
+    await insertEvent({ name: `${tag} After`, startsAt: new Date('2027-01-31T10:00:01.000Z') });
+
+    const response = await searchEvents({ from, to });
+
+    expect(response.status).toBe(200);
+    expect(namesWithTag(response.body.events, tag)).toEqual([
+      `${tag} At from`,
+      `${tag} Inside`,
+      `${tag} At to`,
+    ]);
+  });
+
   it('returns 401 without a token', async () => {
     const response = await request(app).get('/api/events/search');
 
