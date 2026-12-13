@@ -47,6 +47,13 @@ const queryPaiseSchema = z.coerce.number().int().min(0);
 
 const searchTextSchema = z.string().trim().min(1).max(100);
 
+// zod runs object refinements even after a field fails. Comparing only once both ends
+// parsed means a bad value gets one error, not a second one about the range.
+function bothParsed(first: string, second: string) {
+  return (payload: z.core.ParsePayload): boolean =>
+    !payload.issues.some((issue) => issue.path?.[0] === first || issue.path?.[0] === second);
+}
+
 export const searchQuerySchema = z
   .object({
     name: searchTextSchema.optional(),
@@ -60,11 +67,16 @@ export const searchQuerySchema = z
   .refine((query) => !query.from || !query.to || query.from <= query.to, {
     path: ['to'],
     message: 'Must be the same as or after "from".',
+    when: bothParsed('from', 'to'),
   })
   .refine(
     (query) =>
       query.minPrice === undefined || query.maxPrice === undefined || query.minPrice <= query.maxPrice,
-    { path: ['maxPrice'], message: 'Must be at least minPrice.' },
+    {
+      path: ['maxPrice'],
+      message: 'Must be at least minPrice.',
+      when: bothParsed('minPrice', 'maxPrice'),
+    },
   );
 
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
