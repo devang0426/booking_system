@@ -180,6 +180,40 @@ describe('GET /api/events/search', () => {
     expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} Free`]);
   });
 
+  it('combines several filters with AND', async () => {
+    const tag = uniqueTag();
+    const match = { venue: 'NSCI Dome', category: 'sports', ticketPrice: 50000 } as const;
+    await insertEvent({ name: `${tag} Match`, ...match });
+    await insertEvent({ name: `${tag} Wrong venue`, ...match, venue: 'Other Hall' });
+    await insertEvent({ name: `${tag} Wrong category`, ...match, category: 'concert' });
+    await insertEvent({ name: `${tag} Too expensive`, ...match, ticketPrice: 90000 });
+
+    const response = await searchEvents({
+      name: tag,
+      venue: 'nsci',
+      category: 'sports',
+      maxPrice: '60000',
+    });
+
+    expect(response.status).toBe(200);
+    expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} Match`]);
+  });
+
+  it('never returns past events, even inside the date range', async () => {
+    const tag = uniqueTag();
+    await insertEvent({ name: `${tag} Past`, startsAt: new Date('2026-11-15T18:00:00.000Z') });
+    await insertEvent({ name: `${tag} Future`, startsAt: new Date('2026-12-15T18:00:00.000Z') });
+
+    const response = await searchEvents({
+      name: tag,
+      from: '2026-11-01T00:00:00.000Z',
+      to: '2026-12-31T00:00:00.000Z',
+    });
+
+    expect(response.status).toBe(200);
+    expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} Future`]);
+  });
+
   it('returns 401 without a token', async () => {
     const response = await request(app).get('/api/events/search');
 
