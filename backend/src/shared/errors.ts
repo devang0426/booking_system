@@ -76,3 +76,9 @@ export class EventStartedError extends AppError {
     super(409, 'EVENT_STARTED', 'This event has already started.');
   }
 }
+
+export class BookingAlreadyCancelledError extends AppError {
+  constructor() {
+    super(409, 'BOOKING_ALREADY_CANCELLED', 'This booking is already cancelled.');
+  }
+}

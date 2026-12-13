@@ -1,5 +1,6 @@
 import type { Booking, Event } from '../../db/schema.js';
 import {
+  BookingAlreadyCancelledError,
   EventStartedError,
   ForbiddenError,
   NotEnoughSeatsError,
@@ -28,9 +29,12 @@ export function bookingTotal(event: Event, tickets: number): number {
   return event.ticketPrice * tickets;
 }
 
-/** Only the user who made a booking may cancel it. */
+/** Only the user who made a booking may cancel it, and only once. */
 export function assertCanCancel(booking: Booking, _event: Event, userId: string, _now: Date): void {
   if (booking.userId !== userId) {
     throw new ForbiddenError();
+  }
+  if (booking.status === 'cancelled') {
+    throw new BookingAlreadyCancelledError();
   }
 }
