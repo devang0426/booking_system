@@ -50,11 +50,20 @@ export class BookingsRepository {
   /** Cancels a booking and gives its seats back, in one transaction. Undefined if no such booking. */
   async cancel(bookingId: string, userId: string, now: Date): Promise<Booking | undefined> {
     return this.db.transaction(async (tx) => {
-      const [booking] = await tx.select().from(bookings).where(eq(bookings.id, bookingId));
+      // Locking the booking makes a second cancel wait here, then see it is already cancelled.
+      const [booking] = await tx
+        .select()
+        .from(bookings)
+        .where(eq(bookings.id, bookingId))
+        .for('update');
       if (!booking) {
         return undefined;
       }
-      const [event] = await tx.select().from(events).where(eq(events.id, booking.eventId));
+      const [event] = await tx
+        .select()
+        .from(events)
+        .where(eq(events.id, booking.eventId))
+        .for('update');
       assertCanCancel(booking, event, userId, now);
 
       const [cancelled] = await tx
