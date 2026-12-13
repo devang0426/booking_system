@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
 import { type Booking, bookings, events } from '../../db/schema.js';
@@ -17,6 +17,11 @@ export class BookingsRepository {
   async bookSeats({ eventId, userId, tickets, now }: BookSeatsInput): Promise<Booking> {
     return this.db.transaction(async (tx) => {
       const [event] = await tx.select().from(events).where(eq(events.id, eventId));
+
+      await tx
+        .update(events)
+        .set({ seatsAvailable: sql`${events.seatsAvailable} - ${tickets}` })
+        .where(eq(events.id, eventId));
 
       const [booking] = await tx
         .insert(bookings)
