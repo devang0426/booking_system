@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiError, apiFetch } from './client';
+import { bookingKeys, eventKeys } from './query-keys';
 import type { Booking, Category, Event } from './types';
 
 /** `GET /api/events/search` query: ISO dates and whole paise. Every field is optional. */
@@ -15,13 +16,6 @@ export type EventSearch = {
 };
 
 export type BookTicketsInput = { tickets: number };
-
-export const eventKeys = {
-  all: ['events'] as const,
-  list: (search?: EventSearch) => ['events', search ?? 'upcoming'] as const,
-};
-
-const bookingKeys = { all: ['bookings'] as const };
 
 /** Upcoming events, soonest first. */
 export async function listEvents(): Promise<Event[]> {
