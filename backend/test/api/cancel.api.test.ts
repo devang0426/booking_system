@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
@@ -102,6 +104,35 @@ describe('POST /api/bookings/:id/cancel', () => {
 
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('EVENT_STARTED');
+    expect(await statusOf(booking.id)).toBe('confirmed');
+    expect(await seatsOf(event.id)).toBe(8);
+  });
+
+  it('returns 404 for a booking that does not exist', async () => {
+    const { token } = await createTestUser();
+
+    const response = await cancel(token, randomUUID());
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('returns 400 VALIDATION_FAILED for a booking ID that is not a uuid', async () => {
+    const { token } = await createTestUser();
+
+    const response = await cancel(token, 'not-a-uuid');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toEqual([{ field: 'id', message: expect.any(String) }]);
+  });
+
+  it('returns 401 without a token, and changes nothing', async () => {
+    const { event, booking } = await bookedEvent();
+
+    const response = await cancel(undefined, booking.id);
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
     expect(await statusOf(booking.id)).toBe('confirmed');
     expect(await seatsOf(event.id)).toBe(8);
   });
