@@ -55,3 +55,9 @@ export class EventCodeTakenError extends AppError {
     super(409, 'EVENT_CODE_TAKEN', 'Another event already uses this code.');
   }
 }
+
+export class NotEnoughSeatsError extends AppError {
+  constructor(seatsLeft: number) {
+    super(409, 'NOT_ENOUGH_SEATS', `Only ${seatsLeft} seats left. Choose ${seatsLeft} or fewer.`);
+  }
+}
