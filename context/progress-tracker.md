@@ -80,6 +80,18 @@ Update this file after every meaningful implementation change.
     (`409`, even when a booking races the delete), and removes cancelled
     bookings with the event.
   - 141 tests pass. The backend API is complete.
+- 2026-12-13: feature 09, frontend foundation:
+  - Design tokens (category colors included), self-hosted fonts, and the
+    `.ticket-notch` mask utility in `globals.css`.
+  - `formatPrice`, `rupeesToPaise`, `formatEventDate`, `getEventStatus`,
+    and the shared Motion values.
+  - `apiFetch` with the Bearer token, `ApiError` parsing and a `401`
+    handler. `AuthProvider` keeps the session in `admitone.session`.
+    `RequireAuth` and `RequireAdmin` guard the routes.
+  - Base UI components, `NavBar` (Admin only for admins, mobile menu) and
+    `AppShell`. Placeholder pages fill the routes until features 10–13.
+  - 35 frontend tests pass. Lint and build pass. Not yet checked in a real
+    browser.
 - 2026-12-13: feature 10, auth screens (in parallel with 11 and 12):
   - `LoginPage` and `RegisterPage` on a shared two-column `AuthLayout`,
     with client checks that mirror the server, server errors under their
@@ -94,11 +106,37 @@ Update this file after every meaningful implementation change.
 
 ## In Progress
 
-- None yet.
+- Feature 11, events dashboard and booking: code done, live checks pending
+  (2026-12-13).
+  - `EventsPage` reads its filters from the URL (dates as `YYYY-MM-DD`,
+    prices in rupees). It searches when any filter is set and lists
+    otherwise. The ticket grid animates with `layout` and `AnimatePresence`.
+  - `EventFilters` debounces text by 300ms and checks prices and ranges.
+    On mobile it opens as a sheet. `EventCard` has the SOLD OUT and STARTED
+    stamps and "Only N left". `BookDialog` has a 1–seats stepper, a live
+    total and server errors.
+  - 27 tests in `features/events`, 80 in the frontend. `/` now shows
+    `EventsPage`.
+  - Waiting on: feature 08's seed (there are no events or admin in Neon
+    yet), `frontend/.env.local` with `VITE_API_URL=http://localhost:4000`,
+    and a look in a browser at 375, 768 and 1280px.
+- Feature 12, My Bookings: code done, live check pending (2026-12-13).
+  - `MyBookingsPage` lists the bookings as horizontal stubs, with CONFIRMED
+    or CANCELLED stamps. **Cancel booking** shows only when the server's
+    `canCancel` is true, and asks before it cancels. A server refusal shows
+    in the dialog.
+  - Cancelling refetches bookings and events. The CANCELLED stamp lands
+    (scale and rotate) only when a row flips; rows loaded already cancelled
+    don't animate.
+  - Query keys moved to `api/query-keys.ts`. 9 tests in
+    `features/bookings`, 92 in the frontend. `/bookings` now shows the
+    page.
+  - Waiting on the same seed and env file as feature 11.
 
 ## Next Up
 
-- Feature 08: seed data.
+- Feature 08: seed data. The live checks for features 10, 11 and 12 need
+  it.
 
 ## Open Questions
 
@@ -153,6 +191,12 @@ otherwise.
   safe by never touching rows they didn't make.
 - **`neon-serverless` Pool, not `neon-http`.** Booking and cancelling need
   real transactions with `SELECT … FOR UPDATE`, and `neon-http` has none.
+- **React Router 7, not 8** (2026-12-13). npm's latest is 8, but this
+  file and `architecture.md` name 7, and 7 is enough for a small SPA.
+- **The API client reads the token from `localStorage` on each call.**
+  This makes requests independent of React render order. A `401` logs out
+  only when a token was sent, so a wrong password never looks like an
+  expired session.
 - **Money in integer paise.** This avoids float rounding in totals.
 - **Motion for animation, not GSAP, and no smooth-scroll library**
   (2026-12-12, user asked for smooth UX). The app's motion is about UI
@@ -186,6 +230,34 @@ otherwise.
     (passes with and without it), a second vitest copy (`npm ls` shows
     one), and the code (a single file passed during the streak). Next
     suspect: the IDE's own Vitest runner running at the same time.
+  - 2026-12-13 (feature 09): the frontend hit it too, right after 5 new
+    files were written. The error points at `afterEach` in
+    `src/test/setup.ts`. No other process had vitest or vite on its
+    command line, so the IDE runner is ruled out. Moving the new files out
+    and back one at a time made it pass, so no single file causes it. It
+    looks timing-related (perhaps antivirus scanning fresh files).
+  - 2026-12-13 (feature 11): a Vite dev server left running on 5173 (an
+    orphan: stopping the background shell didn't stop its `node` child)
+    shared `node_modules/.vite` with Vitest, and every test failed while
+    it ran. `vitest.config.ts` now caches in `node_modules/.vitest`
+    (commit "fix: give vitest its own cache…"). **That did not cure it:**
+    the flake came back with the new config and no dev server running, so
+    the cause is still unknown. Next suspect (unconfirmed): Vitest 5's
+    `fsModuleCache` in `node_modules/.vitest-cache`. Rule for now: rerun
+    once, and if it fails twice in a row, capture the full output.
+  - 2026-12-13 (feature 10): it hit twice more with the new cache config
+    and no dev server running. A single rerun cleared it both times. Two
+    Vitest runs at once, sharing a fresh `fsModuleCache` folder, did not
+    reproduce it (2 trials), so concurrent runs aren't proven as the cause
+    either.
+  - 2026-12-13 (feature 12): it hit 3 more times, each right after
+    Prettier or the editor had written files: once alone, then twice in a
+    row. The run captured to a file came back clean, so there is still no
+    saved full output beyond the feature 09 one (it points at `afterEach`
+    in `src/test/setup.ts`). No vite or vitest process was
+    running. The next run passed each time. One thing seen at the time:
+    `node_modules/.vite/lock` was dated 17:31 with no dev server running.
+    Still unexplained.
 - The first API request in a file can take over 5 s when Neon wakes from
   idle, which hits Vitest's default 5 s test timeout once. A rerun passes.
   Raise `testTimeout` if it keeps happening.
