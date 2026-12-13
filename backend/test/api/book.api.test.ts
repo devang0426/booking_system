@@ -73,4 +73,22 @@ describe('POST /api/events/:id/book', () => {
 
     expect(await seatsOf(event.id)).toBe(8);
   });
+
+  it.each([
+    ['zero tickets', { tickets: 0 }],
+    ['negative tickets', { tickets: -1 }],
+    ['fractional tickets', { tickets: 1.5 }],
+    ['tickets as a string', { tickets: '2' }],
+    ['missing tickets', {}],
+  ])('returns 400 VALIDATION_FAILED for %s, and leaves the seats alone', async (_case, body) => {
+    const { token } = await createTestUser();
+    const event = await insertEvent({ seatsAvailable: 10 });
+
+    const response = await book(token, event.id, body);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+    expect(response.body.error.details).toEqual([{ field: 'tickets', message: expect.any(String) }]);
+    expect(await seatsOf(event.id)).toBe(10);
+  });
 });
