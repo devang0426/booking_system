@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
@@ -114,6 +116,34 @@ describe('POST /api/events/:id/book', () => {
 
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('EVENT_STARTED');
+    expect(await seatsOf(event.id)).toBe(10);
+  });
+
+  it('returns 404 for an event that does not exist', async () => {
+    const { token } = await createTestUser();
+
+    const response = await book(token, randomUUID(), { tickets: 1 });
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('returns 400 VALIDATION_FAILED for an event ID that is not a uuid', async () => {
+    const { token } = await createTestUser();
+
+    const response = await book(token, 'not-a-uuid', { tickets: 1 });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toEqual([{ field: 'id', message: expect.any(String) }]);
+  });
+
+  it('returns 401 without a token, and leaves the seats alone', async () => {
+    const event = await insertEvent({ seatsAvailable: 10 });
+
+    const response = await book(undefined, event.id, { tickets: 1 });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
     expect(await seatsOf(event.id)).toBe(10);
   });
 });
