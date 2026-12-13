@@ -20,6 +20,7 @@ export function Stamp({ status, className }: StampProps) {
 
   return (
     <span
+      data-testid="stamp"
       className={cn(
         'inline-block -rotate-6 rounded-sm border-2 px-2 py-0.5 font-display text-sm font-extrabold uppercase tracking-widest opacity-85',
         stamp.className,
