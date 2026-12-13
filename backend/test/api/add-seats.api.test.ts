@@ -1,10 +1,12 @@
+import { randomUUID } from 'node:crypto';
+
 import request from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../src/db/client.js';
 import { EventsRepository } from '../../src/modules/events/events.repository.js';
 import { createTestApp } from '../helpers/app.js';
-import { createTestAdmin } from '../helpers/auth.js';
+import { createTestAdmin, createTestUser } from '../helpers/auth.js';
 import { fixedClock } from '../helpers/clock.js';
 import { cleanup, insertEvent } from '../helpers/factory.js';
 
@@ -50,5 +52,25 @@ describe('POST /api/events/:id/add-seats', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.details).toEqual([{ field: 'seats', message: expect.any(String) }]);
     expect(await new EventsRepository(db).findById(event.id)).toMatchObject({ seatsAvailable: 10 });
+  });
+
+  it('returns 403 FORBIDDEN for a user, and leaves the seats alone', async () => {
+    const { token } = await createTestUser();
+    const event = await insertEvent({ seatsAvailable: 10 });
+
+    const response = await addSeats(token, event.id, { seats: 50 });
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe('FORBIDDEN');
+    expect(await new EventsRepository(db).findById(event.id)).toMatchObject({ seatsAvailable: 10 });
+  });
+
+  it('returns 404 NOT_FOUND for an event that does not exist', async () => {
+    const { token } = await createTestAdmin();
+
+    const response = await addSeats(token, randomUUID(), { seats: 50 });
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
   });
 });
