@@ -3,7 +3,7 @@ import request from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../src/db/client.js';
-import { events } from '../../src/db/schema.js';
+import { bookings, events } from '../../src/db/schema.js';
 import { createTestApp } from '../helpers/app.js';
 import { createTestUser } from '../helpers/auth.js';
 import { fixedClock } from '../helpers/clock.js';
@@ -29,6 +29,15 @@ async function seatsOf(eventId: string): Promise<number> {
     .where(eq(events.id, eventId));
 
   return event.seatsAvailable;
+}
+
+async function statusOf(bookingId: string): Promise<string> {
+  const [booking] = await db
+    .select({ status: bookings.status })
+    .from(bookings)
+    .where(eq(bookings.id, bookingId));
+
+  return booking.status;
 }
 
 // An owner with a confirmed booking of 2 tickets, for an event with 8 seats left.
@@ -72,5 +81,28 @@ describe('POST /api/bookings/:id/cancel', () => {
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('BOOKING_ALREADY_CANCELLED');
     expect(await seatsOf(event.id)).toBe(10);
+  });
+
+  it("returns 403 FORBIDDEN for someone else's booking, and changes nothing", async () => {
+    const { event, booking } = await bookedEvent();
+    const someoneElse = await createTestUser();
+
+    const response = await cancel(someoneElse.token, booking.id);
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe('FORBIDDEN');
+    expect(await statusOf(booking.id)).toBe('confirmed');
+    expect(await seatsOf(event.id)).toBe(8);
+  });
+
+  it('returns 409 EVENT_STARTED once the event has started, and changes nothing', async () => {
+    const { owner, event, booking } = await bookedEvent({ startsAt: new Date(NOW) });
+
+    const response = await cancel(owner.token, booking.id);
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('EVENT_STARTED');
+    expect(await statusOf(booking.id)).toBe('confirmed');
+    expect(await seatsOf(event.id)).toBe(8);
   });
 });
