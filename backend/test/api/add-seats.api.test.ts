@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../src/db/client.js';
+import { EventsRepository } from '../../src/modules/events/events.repository.js';
 import { createTestApp } from '../helpers/app.js';
 import { createTestAdmin } from '../helpers/auth.js';
 import { fixedClock } from '../helpers/clock.js';
@@ -33,5 +34,21 @@ describe('POST /api/events/:id/add-seats', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.event).toMatchObject({ id: event.id, seatsAvailable: 60 });
+  });
+
+  it.each([
+    ['zero seats', 0],
+    ['negative seats', -5],
+    ['fractional seats', 2.5],
+    ['more than 10000 seats', 10001],
+  ])('returns 400 VALIDATION_FAILED for %s, and leaves the seats alone', async (_case, seats) => {
+    const { token } = await createTestAdmin();
+    const event = await insertEvent({ seatsAvailable: 10 });
+
+    const response = await addSeats(token, event.id, { seats });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toEqual([{ field: 'seats', message: expect.any(String) }]);
+    expect(await new EventsRepository(db).findById(event.id)).toMatchObject({ seatsAvailable: 10 });
   });
 });
