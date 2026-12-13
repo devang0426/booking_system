@@ -46,7 +46,7 @@ config/env.ts          # reads and validates env with zod
 config/load-env-file.ts # loads the first env file found (local dev and tests)
 db/client.ts           # Neon Pool + Drizzle instance
 db/schema.ts           # tables, enums, inferred types
-db/errors.ts           # isUniqueViolation(error, constraint) for Drizzle query errors
+db/errors.ts           # isUniqueViolation / isForeignKeyViolation(error, constraint) for Drizzle query errors
 shared/errors.ts       # AppError and one subclass per business rule
 shared/clock.ts        # Clock type: () => Date, so tests can set "now"
 http/                  # requireAuth (+ signedInUser), requireAdmin, validate, notFound,
@@ -116,10 +116,10 @@ Every route except auth and `GET /api/health` needs a valid
 | GET | `/api/events/search` | user | Query: `name, venue, category, from, to, minPrice, maxPrice`. All optional, combined with AND. `name` and `venue` match part of the text, ignoring case, with `%`, `_` and `\` taken literally. Ranges include both ends. Upcoming events only |
 | POST | `/api/events` | admin | Create an event → `201 { event }` |
 | PUT | `/api/events/:id` | admin | Update details. Seats can't be changed here; use add-seats |
-| DELETE | `/api/events/:id` | admin | `204`. Returns `409` if the event has confirmed bookings |
+| DELETE | `/api/events/:id` | admin | `204`, removing any cancelled bookings with it. Returns `409` if the event has confirmed bookings |
 | POST | `/api/events/:id/book` | user | `{ tickets }` → `201 { booking }` |
-| POST | `/api/events/:id/add-seats` | admin | `{ seats }` → `200 { event }` |
-| GET | `/api/bookings/me` | user | The caller's bookings with event details, newest first |
+| POST | `/api/events/:id/add-seats` | admin | `{ seats }` (whole, 1–10000) → `200 { event }` |
+| GET | `/api/bookings/me` | user | The caller's bookings, newest first. Each has `event: { id, code, name, venue, startsAt }` and `canCancel` |
 | POST | `/api/bookings/:id/cancel` | owner | `200 { booking }` |
 
 ### Response shapes
@@ -209,15 +209,26 @@ Floats are never used for money.
    status `confirmed`.
 
 **Cancel** runs in one transaction:
-1. Lock the booking row and its event row.
+1. Lock the booking row, then its event row. An unknown booking is a
+   `404`.
 2. `assertCanCancel(booking, event, userId, now)` checks that the caller
    owns the booking, the booking is still `confirmed`, and the event hasn't
    started.
 3. Set the status to `cancelled` and `cancelled_at` to now.
 4. `UPDATE events SET seats_available = seats_available + tickets`.
 
-The row lock means two people booking the last seat can't both succeed.
-The `CHECK` constraint is a last safety net.
+The row lock means two people booking the last seat can't both succeed,
+and two cancels of one booking give the seats back only once. The `CHECK`
+constraint is a last safety net.
+
+**Delete** checks for confirmed bookings (`409 EVENT_HAS_BOOKINGS`), then,
+in one transaction, deletes the event's cancelled bookings and the event.
+If a booking arrives between the check and the delete, `ON DELETE RESTRICT`
+stops the delete, the transaction rolls back, and the service still
+returns `409`.
+
+**Lock order.** Every path takes booking rows before the event row (book
+takes only the event), so the paths can't deadlock each other.
 
 ## Auth and Access Model
 

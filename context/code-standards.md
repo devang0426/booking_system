@@ -47,7 +47,8 @@
 - Services never import Express. Repositories never throw HTTP errors.
 - Repositories return plain typed objects, not Drizzle query builders.
 - Seat changes always go through the repository's transaction methods
-  (`bookSeats`, `cancelBooking`, `addSeats`). Never update
+  (`bookSeats` and `cancel` in the bookings repository, `addSeats` in the
+  events repository). Never update
   `seats_available` anywhere else.
 - Normalise at the boundary: trim strings, lowercase emails, uppercase
   event codes.

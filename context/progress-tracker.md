@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Feature 07: my bookings, cancel and add seats.
+- Feature 08: seed data.
 
 ## Completed
 
@@ -68,6 +68,18 @@ Update this file after every meaningful implementation change.
     no token) leaves the seats unchanged. Two racing requests for the last
     seat give exactly one `201` and one `409`.
   - 110 tests pass. The bookings module has 100% coverage.
+- 2026-12-13: feature 07, my bookings, cancel and add seats:
+  - `GET /api/bookings/me` gives the caller's bookings, newest first, each
+    with an event summary and a server-computed `canCancel`.
+  - `POST /api/bookings/:id/cancel` is owner only. One transaction locks
+    the booking, then the event. It returns the seats exactly once, and two
+    racing cancels give one `200` and one `409`.
+  - `POST /api/events/:id/add-seats` is admin only, adding 1–10000 seats
+    in one atomic `UPDATE`.
+  - `DELETE /api/events/:id` refuses events with confirmed bookings
+    (`409`, even when a booking races the delete), and removes cancelled
+    bookings with the event.
+  - 141 tests pass. The backend API is complete.
 
 ## In Progress
 
@@ -75,7 +87,7 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Feature 07: my bookings, cancel and add seats.
+- Feature 08: seed data.
 
 ## Open Questions
 
@@ -166,5 +178,8 @@ otherwise.
 - The first API request in a file can take over 5 s when Neon wakes from
   idle, which hits Vitest's default 5 s test timeout once. A rerun passes.
   Raise `testTimeout` if it keeps happening.
+  - 2026-12-13 (feature 07): 5 tests timed out (5–12 s each) in one full
+    run, while another session was installing frontend packages. They
+    passed on rerun. The full suite now takes over 2 minutes.
 - Feature 08: check that a module-level Neon Pool is fine on Vercel's Node
   runtime. The Neon README warns against it only on edge functions.
