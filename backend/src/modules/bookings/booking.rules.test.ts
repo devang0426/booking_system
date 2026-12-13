@@ -49,6 +49,17 @@ describe('assertCanBook', () => {
   });
 
   it.each([
+    [1, 'Only 1 seat left. Choose 1 or fewer.'],
+    [0, 'This event is sold out.'],
+  ])('words the NotEnoughSeatsError message for %i seats left', (seatsAvailable, message) => {
+    const event = eventWith({ seatsAvailable });
+
+    const book = () => assertCanBook(event, seatsAvailable + 1, NOW);
+
+    expect(book).toThrow(message);
+  });
+
+  it.each([
     ['at now', '2026-12-01T00:00:00.000Z'],
     ['before now', '2026-11-30T23:59:59.000Z'],
   ])('throws EventStartedError for an event that starts %s', (_case, startsAt) => {
