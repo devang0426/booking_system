@@ -73,4 +73,11 @@ describe('GET /api/events', () => {
     const listed = response.body.events.find((event: { id: string }) => event.id === soldOut.id);
     expect(listed).toMatchObject({ name: `${tag} Sold out`, seatsAvailable: 0 });
   });
+
+  it('returns 401 without a token', async () => {
+    const response = await request(app).get('/api/events');
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
+  });
 });
