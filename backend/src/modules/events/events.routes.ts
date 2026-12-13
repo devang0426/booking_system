@@ -7,6 +7,8 @@ import type { BodyRequest, IdBodyRequest, IdRequest, QueryRequest } from '../../
 import { validate } from '../../http/validate.js';
 import type { TokenService } from '../auth/token.service.js';
 import {
+  type AddSeatsBody,
+  addSeatsSchema,
   type CreateEventBody,
   createEventSchema,
   type SearchQuery,
@@ -53,6 +55,16 @@ export function createEventsRouter(events: EventsService, tokens: TokenService):
     validate({ params: idParamSchema, body: updateEventSchema }),
     async (req: IdBodyRequest<UpdateEventBody>, res) => {
       const event = await events.updateEvent(req.params.id, req.body);
+      res.status(200).json({ event });
+    },
+  );
+
+  router.post(
+    '/:id/add-seats',
+    ...adminOnly,
+    validate({ params: idParamSchema, body: addSeatsSchema }),
+    async (req: IdBodyRequest<AddSeatsBody>, res) => {
+      const event = await events.addSeats(req.params.id, req.body.seats);
       res.status(200).json({ event });
     },
   );

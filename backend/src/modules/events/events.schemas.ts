@@ -40,6 +40,12 @@ export const updateEventSchema = eventInputSchema
 
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
 
+export const addSeatsSchema = z.object({
+  seats: z.number(),
+});
+
+export type AddSeatsBody = z.infer<typeof addSeatsSchema>;
+
 // Query strings are text, so prices are coerced, then held to whole paise.
 const queryPaiseSchema = z.coerce.number().int().min(0);
 

@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, ilike, lte, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, ilike, lte, type SQL, sql } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
 import { type Event, events, type NewEvent } from '../../db/schema.js';
@@ -72,6 +72,17 @@ export class EventsRepository {
   /** Returns undefined when no event has this ID. */
   async update(id: string, changes: Partial<NewEvent>): Promise<Event | undefined> {
     const [event] = await this.db.update(events).set(changes).where(eq(events.id, id)).returning();
+
+    return event;
+  }
+
+  /** One atomic UPDATE, so concurrent bookings can't lose seats. Undefined if no such event. */
+  async addSeats(id: string, seats: number): Promise<Event | undefined> {
+    const [event] = await this.db
+      .update(events)
+      .set({ seatsAvailable: sql`${events.seatsAvailable} + ${seats}` })
+      .where(eq(events.id, id))
+      .returning();
 
     return event;
   }

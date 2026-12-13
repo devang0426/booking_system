@@ -70,6 +70,16 @@ export class EventsService {
     return event;
   }
 
+  /** Adds seats to an event. This is the only way an admin changes seats. */
+  async addSeats(id: string, seats: number): Promise<Event> {
+    const event = await this.events.addSeats(id, seats);
+    if (!event) {
+      throw new NotFoundError();
+    }
+
+    return event;
+  }
+
   /** Deletes an event. The guard for events with bookings comes with bookings (feature 07). */
   async deleteEvent(id: string): Promise<void> {
     if (!(await this.events.delete(id))) {
