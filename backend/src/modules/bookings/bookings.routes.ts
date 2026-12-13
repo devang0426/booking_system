@@ -2,7 +2,7 @@ import { Router } from 'express';
 
 import { idParamSchema } from '../../http/id-param.js';
 import { requireAuth, signedInUser } from '../../http/require-auth.js';
-import type { IdBodyRequest } from '../../http/types.js';
+import type { IdBodyRequest, IdRequest } from '../../http/types.js';
 import { validate } from '../../http/validate.js';
 import type { TokenService } from '../auth/token.service.js';
 import { type BookTicketsBody, bookTicketsSchema } from './bookings.schemas.js';
@@ -17,6 +17,16 @@ export function createBookingsRouter(bookings: BookingsService, tokens: TokenSer
     const mine = await bookings.listMine(signedInUser(req).id);
     res.status(200).json({ bookings: mine });
   });
+
+  router.post(
+    '/bookings/:id/cancel',
+    signedIn,
+    validate({ params: idParamSchema }),
+    async (req: IdRequest, res) => {
+      const booking = await bookings.cancel(signedInUser(req).id, req.params.id);
+      res.status(200).json({ booking });
+    },
+  );
 
   router.post(
     '/events/:id/book',

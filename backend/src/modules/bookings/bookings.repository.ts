@@ -47,6 +47,26 @@ export class BookingsRepository {
     });
   }
 
+  /** Cancels a booking and gives its seats back, in one transaction. */
+  async cancel(bookingId: string, _userId: string, now: Date): Promise<Booking> {
+    return this.db.transaction(async (tx) => {
+      const [booking] = await tx.select().from(bookings).where(eq(bookings.id, bookingId));
+
+      const [cancelled] = await tx
+        .update(bookings)
+        .set({ status: 'cancelled', cancelledAt: now })
+        .where(eq(bookings.id, bookingId))
+        .returning();
+
+      await tx
+        .update(events)
+        .set({ seatsAvailable: sql`${events.seatsAvailable} + ${booking.tickets}` })
+        .where(eq(events.id, booking.eventId));
+
+      return cancelled;
+    });
+  }
+
   /** A user's bookings, each with a summary of its event, newest first. */
   async findByUser(userId: string): Promise<BookingWithEvent[]> {
     const rows = await this.db

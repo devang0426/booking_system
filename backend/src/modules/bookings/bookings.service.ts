@@ -16,6 +16,11 @@ export class BookingsService {
     return this.bookings.bookSeats({ eventId, userId, tickets, now: this.clock() });
   }
 
+  /** Cancels the caller's booking and gives its seats back to the event. */
+  cancel(userId: string, bookingId: string): Promise<Booking> {
+    return this.bookings.cancel(bookingId, userId, this.clock());
+  }
+
   /** The caller's own bookings, newest first, each saying whether it can be cancelled now. */
   async listMine(userId: string): Promise<MyBooking[]> {
     const now = this.clock();
