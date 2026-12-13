@@ -8,10 +8,11 @@ import { RequireAdmin } from './auth/RequireAdmin';
 import { RequireAuth } from './auth/RequireAuth';
 import { AppShell } from './components/layout/AppShell';
 import { Toaster } from './components/ui/Toaster';
+import { LoginPage } from './features/auth/LoginPage';
+import { RegisterPage } from './features/auth/RegisterPage';
 import { EventsPage } from './features/events/EventsPage';
 import { NotFoundPage } from './features/not-found/NotFoundPage';
 import { PlaceholderPage } from './features/placeholder/PlaceholderPage';
-import { PublicPlaceholderPage } from './features/placeholder/PublicPlaceholderPage';
 
 export function App() {
   return (
@@ -33,21 +34,8 @@ export function App() {
 export function AppRoutes() {
   return (
     <Routes>
-      <Route
-        path="/login"
-        element={
-          <PublicPlaceholderPage title="Log in" note="The login form comes in feature 10." />
-        }
-      />
-      <Route
-        path="/register"
-        element={
-          <PublicPlaceholderPage
-            title="Create an account"
-            note="The register form comes in feature 10."
-          />
-        }
-      />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
 
       <Route
         element={
