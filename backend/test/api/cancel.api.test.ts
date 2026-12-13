@@ -62,4 +62,15 @@ describe('POST /api/bookings/:id/cancel', () => {
     });
     expect(await seatsOf(event.id)).toBe(10);
   });
+
+  it('returns 409 BOOKING_ALREADY_CANCELLED the second time, and gives the seats back only once', async () => {
+    const { owner, event, booking } = await bookedEvent();
+    await cancel(owner.token, booking.id);
+
+    const response = await cancel(owner.token, booking.id);
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('BOOKING_ALREADY_CANCELLED');
+    expect(await seatsOf(event.id)).toBe(10);
+  });
 });
