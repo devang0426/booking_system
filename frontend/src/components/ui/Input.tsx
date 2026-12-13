@@ -8,15 +8,25 @@ type InputProps = ComponentProps<'input'> & {
   label: string;
   error?: string;
   hint?: string;
+  /** Classes for the wrapper holding the label, input and error, e.g. a grid span. */
+  containerClassName?: string;
 };
 
 /** A text input with its label above and its error (or hint) below. */
-export function Input({ label, error, hint, id, className, ...props }: InputProps) {
+export function Input({
+  label,
+  error,
+  hint,
+  id,
+  className,
+  containerClassName,
+  ...props
+}: InputProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
 
   return (
-    <Field id={inputId} label={label} error={error} hint={hint}>
+    <Field id={inputId} label={label} error={error} hint={hint} className={containerClassName}>
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}

@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react';
 
+import { cn } from '../../lib/cn';
+
 type FieldProps = {
   id: string;
   label: string;
   error?: string;
   hint?: string;
   children: ReactNode;
+  className?: string;
 };
 
 /** A label above a control, with a hint or an error below it. */
-export function Field({ id, label, error, hint, children }: FieldProps) {
+export function Field({ id, label, error, hint, children, className }: FieldProps) {
   return (
-    <div className="space-y-1.5">
+    <div className={cn('space-y-1.5', className)}>
       <label htmlFor={id} className="block text-sm font-medium text-ink">
         {label}
       </label>
