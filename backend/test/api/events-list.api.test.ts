@@ -47,4 +47,20 @@ describe('GET /api/events', () => {
     expect(response.status).toBe(200);
     expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} Future`]);
   });
+
+  it('returns events soonest first', async () => {
+    const tag = uniqueTag();
+    // Inserted out of date order, so insertion order can't pass this by luck.
+    await insertEvent({ name: `${tag} Third`, startsAt: new Date('2027-03-01T18:00:00.000Z') });
+    await insertEvent({ name: `${tag} First`, startsAt: new Date('2027-01-01T18:00:00.000Z') });
+    await insertEvent({ name: `${tag} Second`, startsAt: new Date('2027-02-01T18:00:00.000Z') });
+
+    const response = await listEvents();
+
+    expect(namesWithTag(response.body.events, tag)).toEqual([
+      `${tag} First`,
+      `${tag} Second`,
+      `${tag} Third`,
+    ]);
+  });
 });
