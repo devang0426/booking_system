@@ -1,1 +1,64 @@
 @import 'tailwindcss';
+
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/big-shoulders-display/700';
+@import '@fontsource/big-shoulders-display/800';
+
+/* Design tokens from context/ui-context.md. Components use these utilities, never raw hex. */
+@theme {
+  --color-paper: #f7f3ec;
+  --color-paper-raised: #fffdf8;
+  --color-paper-sunken: #efe9de;
+  --color-ink: #1a1a1a;
+  --color-ink-muted: #5c5650;
+  --color-ink-faint: #8a837a;
+  --color-line: #ddd5c7;
+  --color-coral: #ff5a36;
+  --color-coral-ink: #c2381a;
+  --color-success: #2f7d4f;
+  --color-success-soft: #dcefe2;
+  --color-danger: #c0352b;
+  --color-danger-soft: #f8deda;
+  --color-warning: #a86a00;
+  --color-warning-soft: #f6e7c4;
+
+  --color-concert: #c2381a;
+  --color-concert-soft: #ffe3da;
+  --color-conference: #2f5da8;
+  --color-conference-soft: #dde7f7;
+  --color-sports: #2f7d4f;
+  --color-sports-soft: #dcefe2;
+  --color-theatre: #7a3e9d;
+  --color-theatre-soft: #ede0f5;
+
+  --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-[15px] leading-6 text-ink antialiased;
+  }
+}
+
+/*
+ * Cuts the two 16px half-circle notches where a ticket's perforation meets its edges.
+ * The perforation sits --ticket-stub from the end: from the bottom on mobile (notches
+ * on the left and right edges), and from the right on md and up (notches top and bottom).
+ */
+@utility ticket-notch {
+  --notch-radius: 8px;
+  --notch-at: calc(100% - var(--ticket-stub, 10rem));
+  mask-image:
+    radial-gradient(circle var(--notch-radius) at 0 var(--notch-at), transparent 98%, black),
+    radial-gradient(circle var(--notch-radius) at 100% var(--notch-at), transparent 98%, black);
+  mask-composite: intersect;
+
+  @variant md {
+    mask-image:
+      radial-gradient(circle var(--notch-radius) at var(--notch-at) 0, transparent 98%, black),
+      radial-gradient(circle var(--notch-radius) at var(--notch-at) 100%, transparent 98%, black);
+  }
+}
