@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, ilike, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, ilike, lte, type SQL } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
 import { type Event, events, type NewEvent } from '../../db/schema.js';
@@ -37,6 +37,12 @@ export class EventsRepository {
     }
     if (filters.category) {
       conditions.push(eq(events.category, filters.category));
+    }
+    if (filters.from) {
+      conditions.push(gte(events.startsAt, filters.from));
+    }
+    if (filters.to) {
+      conditions.push(lte(events.startsAt, filters.to));
     }
 
     return this.db

@@ -39,10 +39,14 @@ export type UpdateEventBody = z.infer<typeof updateEventSchema>;
 
 export const idParamSchema = z.object({ id: z.uuid() });
 
+const dateTimeSchema = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
+
 export const searchQuerySchema = z.object({
   name: z.string().optional(),
   venue: z.string().optional(),
   category: z.enum(categoryEnum.enumValues).optional(),
+  from: dateTimeSchema.optional(),
+  to: dateTimeSchema.optional(),
 });
 
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
