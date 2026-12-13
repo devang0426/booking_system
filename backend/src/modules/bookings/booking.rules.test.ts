@@ -29,4 +29,12 @@ describe('assertCanBook', () => {
 
     expect(book).not.toThrow();
   });
+
+  it('allows booking exactly the seats available', () => {
+    const event = eventWith({ seatsAvailable: 3 });
+
+    const book = () => assertCanBook(event, 3, NOW);
+
+    expect(book).not.toThrow();
+  });
 });
