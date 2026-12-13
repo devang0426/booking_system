@@ -41,3 +41,12 @@ export function assertCanCancel(booking: Booking, event: Event, userId: string, 
     throw new EventStartedError();
   }
 }
+
+/** Whether the list should offer Cancel. The server decides, so the frontend never repeats the rule. */
+export function canCancel(
+  booking: Pick<Booking, 'status'>,
+  event: Pick<Event, 'startsAt'>,
+  now: Date,
+): boolean {
+  return booking.status === 'confirmed' && event.startsAt > now;
+}
