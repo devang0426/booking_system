@@ -23,6 +23,16 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
   });
 
+  it.each([
+    ['/login', 'Log in'],
+    ['/register', 'Create an account'],
+  ])('shows the %s form to a visitor', (route, heading) => {
+    renderWithProviders(<AppRoutes />, { route });
+
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
+  });
+
   it('shows the nav and the events page to a logged-in user', () => {
     renderWithProviders(<AppRoutes />, { route: '/', session: makeSession('user') });
 
