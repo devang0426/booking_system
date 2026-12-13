@@ -1,0 +1,58 @@
+import { eq } from 'drizzle-orm';
+import request from 'supertest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
+
+import { db } from '../../src/db/client.js';
+import { events } from '../../src/db/schema.js';
+import { createTestApp } from '../helpers/app.js';
+import { createTestUser } from '../helpers/auth.js';
+import { fixedClock } from '../helpers/clock.js';
+import { cleanup, created, insertEvent } from '../helpers/factory.js';
+
+// "Now" for every test. Events start after it unless a test says otherwise.
+const NOW = '2026-12-01T00:00:00.000Z';
+const app = createTestApp({ clock: fixedClock(NOW) });
+
+// Books through the API and records the booking, so cleanup() removes it before its event.
+async function book(token: string | undefined, eventId: string, body: Record<string, unknown>) {
+  const post = request(app).post(`/api/events/${eventId}/book`);
+  if (token) {
+    post.set('Authorization', `Bearer ${token}`);
+  }
+  const response = await post.send(body);
+  const bookingId: unknown = response.body?.booking?.id;
+  if (typeof bookingId === 'string') {
+    created.bookingIds.push(bookingId);
+  }
+
+  return response;
+}
+
+afterEach(async () => {
+  await cleanup();
+});
+
+afterAll(async () => {
+  await db.$client.end();
+});
+
+describe('POST /api/events/:id/book', () => {
+  it('returns 201 with a confirmed booking priced by the server', async () => {
+    const { user, token } = await createTestUser();
+    const event = await insertEvent({ ticketPrice: 150000, seatsAvailable: 10 });
+
+    const response = await book(token, event.id, { tickets: 2 });
+
+    expect(response.status).toBe(201);
+    expect(response.body.booking).toEqual({
+      id: expect.any(String),
+      userId: user.id,
+      eventId: event.id,
+      tickets: 2,
+      totalPrice: 300000,
+      status: 'confirmed',
+      bookedAt: NOW,
+      cancelledAt: null,
+    });
+  });
+});
