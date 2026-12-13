@@ -80,6 +80,17 @@ Update this file after every meaningful implementation change.
     (`409`, even when a booking races the delete), and removes cancelled
     bookings with the event.
   - 141 tests pass. The backend API is complete.
+- 2026-12-13: feature 10, auth screens (in parallel with 11 and 12):
+  - `LoginPage` and `RegisterPage` on a shared two-column `AuthLayout`,
+    with client checks that mirror the server, server errors under their
+    fields or above the form, "Logging in…" states, and `autoComplete`.
+  - "Your session expired. Log in again." shows once after a rejected
+    token (`sessionExpired` in `AuthProvider`).
+  - `/login` and `/register` route to the real pages.
+  - Fixed the backend's `npm run dev`, which couldn't start: the env file
+    was loaded after `db/client.ts` read it.
+  - The API flow was checked with curl against the local backend. Still to
+    do: a browser click-through, and a look at 375px and 1280px.
 
 ## In Progress
 
