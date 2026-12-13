@@ -28,6 +28,15 @@ async function book(token: string | undefined, eventId: string, body: Record<str
   return response;
 }
 
+async function seatsOf(eventId: string): Promise<number> {
+  const [event] = await db
+    .select({ seatsAvailable: events.seatsAvailable })
+    .from(events)
+    .where(eq(events.id, eventId));
+
+  return event.seatsAvailable;
+}
+
 afterEach(async () => {
   await cleanup();
 });
@@ -54,5 +63,14 @@ describe('POST /api/events/:id/book', () => {
       bookedAt: NOW,
       cancelledAt: null,
     });
+  });
+
+  it('lowers the seats available by exactly the tickets booked', async () => {
+    const { token } = await createTestUser();
+    const event = await insertEvent({ seatsAvailable: 10 });
+
+    await book(token, event.id, { tickets: 2 });
+
+    expect(await seatsOf(event.id)).toBe(8);
   });
 });
