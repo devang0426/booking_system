@@ -45,7 +45,7 @@ server.ts              # app.listen() for local dev only. Its first import,
                        # config/load-local-env.ts, loads .env.local before db/client.ts reads it
 config/env.ts          # reads and validates env with zod
 config/load-env-file.ts # loads the first env file found (local dev and tests)
-db/client.ts           # Neon Pool + Drizzle instance
+db/client.ts           # Neon Pool + Drizzle instance; closeDb() for scripts
 db/schema.ts           # tables, enums, inferred types
 db/errors.ts           # isUniqueViolation / isForeignKeyViolation(error, constraint) for Drizzle query errors
 shared/errors.ts       # AppError and one subclass per business rule
@@ -61,7 +61,13 @@ modules/
   events/    events.routes.ts  events.service.ts  events.schemas.ts  events.repository.ts
   bookings/  bookings.routes.ts  bookings.service.ts  bookings.schemas.ts
              bookings.repository.ts  booking.rules.ts
+seed/
+  seed-events.ts         # buildSeedEvents(now): the demo events, pure
+  seed.ts                # parseSeedEnv, seed(db, env, now): upserts by email and code
 ```
+
+Outside `src/`: `scripts/seed.ts` (`npm run db:seed`) loads env, runs the
+seed and closes the pool. `requests.http` holds manual API calls.
 
 The bookings router is mounted at `/api`, because its routes live under both
 `/api/events/:id/book` and `/api/bookings/...`. It is mounted after the

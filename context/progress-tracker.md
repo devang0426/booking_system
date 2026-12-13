@@ -4,11 +4,12 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Building the backend API (features 02 to 08).
+- Backend and seed done (02 to 08). Frontend code done (09 to 13); live
+  checks pending.
 
 ## Current Goal
 
-- Feature 08: seed data.
+- Live checks of features 10 to 13 in a browser, then feature 14.
 
 ## Completed
 
@@ -103,6 +104,21 @@ Update this file after every meaningful implementation change.
     was loaded after `db/client.ts` read it.
   - The API flow was checked with curl against the local backend. Still to
     do: a browser click-through, and a look at 375px and 1280px.
+- 2026-12-13: feature 08, seed data:
+  - `npm run db:seed` upserts the admin (`SEED_ADMIN_EMAIL`), the demo user
+    `user@admitone.dev` and 13 events in Indian cities, dated from now.
+    Users upsert on email, events on code; a re-run never changes seats.
+  - Logic in `src/seed/` (10 tests); `scripts/seed.ts` is the thin entry.
+    It refuses an admin email equal to the demo user's.
+  - `backend/requests.http` covers every endpoint, passwords left as
+    placeholders.
+  - Checked: two runs gave 2 accounts and 13 events each time. Smoke test
+    against the local API passed: the admin created an event, the user was
+    refused it (403), booked 3 (10 → 7 seats) and cancelled (back to 10).
+  - The checks ran with `SEED_ADMIN_EMAIL=admin@admitone.dev` set in the
+    shell, because `.env.local` had `user@admitone.dev`. **To do (user):**
+    set `SEED_ADMIN_EMAIL` in `backend/.env.local` to the admin address
+    you want, e.g. `admin@admitone.dev`.
 
 ## In Progress
 
@@ -117,8 +133,7 @@ Update this file after every meaningful implementation change.
     total and server errors.
   - 27 tests in `features/events`, 80 in the frontend. `/` now shows
     `EventsPage`.
-  - Waiting on: feature 08's seed (there are no events or admin in Neon
-    yet), `frontend/.env.local` with `VITE_API_URL=http://localhost:4000`,
+  - Waiting on: `frontend/.env.local` with `VITE_API_URL=http://localhost:4000`,
     and a look in a browser at 375, 768 and 1280px.
 - Feature 12, My Bookings: code done, live check pending (2026-12-13).
   - `MyBookingsPage` lists the bookings as horizontal stubs, with CONFIRMED
@@ -148,7 +163,8 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Feature 08: seed data. The live checks for features 10 to 13 need it.
+- Live checks of features 10 to 13: run both apps, log in as the seeded
+  admin and user. Then feature 14 (deploy and docs).
 
 ## Open Questions
 
@@ -290,5 +306,7 @@ otherwise.
   - 2026-12-13 (feature 07): 5 tests timed out (5–12 s each) in one full
     run, while another session was installing frontend packages. They
     passed on rerun. The full suite now takes over 2 minutes.
-- Feature 08: check that a module-level Neon Pool is fine on Vercel's Node
+  - 2026-12-13 (feature 08): 3 tests in `book.api.test.ts` timed out in a
+    full run and passed alone (14/14).
+- Feature 14: check that a module-level Neon Pool is fine on Vercel's Node
   runtime. The Neon README warns against it only on edge functions.
