@@ -11,3 +11,8 @@ const pool = new Pool({ connectionString: parseEnv(process.env).DATABASE_URL_POO
 export const db = drizzle({ client: pool, schema });
 
 export type Db = typeof db;
+
+/** Closes the pool's connections, so a script can exit. The server never calls it. */
+export function closeDb(): Promise<void> {
+  return pool.end();
+}
