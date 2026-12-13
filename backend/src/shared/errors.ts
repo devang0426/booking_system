@@ -61,3 +61,9 @@ export class NotEnoughSeatsError extends AppError {
     super(409, 'NOT_ENOUGH_SEATS', `Only ${seatsLeft} seats left. Choose ${seatsLeft} or fewer.`);
   }
 }
+
+export class EventStartedError extends AppError {
+  constructor() {
+    super(409, 'EVENT_STARTED', 'This event has already started.');
+  }
+}
