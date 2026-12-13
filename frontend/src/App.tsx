@@ -10,6 +10,7 @@ import { AppShell } from './components/layout/AppShell';
 import { Toaster } from './components/ui/Toaster';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
+import { MyBookingsPage } from './features/bookings/MyBookingsPage';
 import { EventsPage } from './features/events/EventsPage';
 import { NotFoundPage } from './features/not-found/NotFoundPage';
 import { PlaceholderPage } from './features/placeholder/PlaceholderPage';
@@ -45,10 +46,7 @@ export function AppRoutes() {
         }
       >
         <Route index element={<EventsPage />} />
-        <Route
-          path="bookings"
-          element={<PlaceholderPage title="My bookings" note="Your bookings come in feature 12." />}
-        />
+        <Route path="bookings" element={<MyBookingsPage />} />
         <Route
           path="admin/events"
           element={
