@@ -7,6 +7,11 @@ import {
   NotFoundError,
 } from '../../shared/errors.js';
 
+// An event that starts exactly now has started: it can't be booked or cancelled.
+function hasStarted(event: Pick<Event, 'startsAt'>, now: Date): boolean {
+  return event.startsAt <= now;
+}
+
 /** A booking needs an event that exists, has not started, and has enough seats left. */
 export function assertCanBook(
   event: Event | undefined,
@@ -16,7 +21,7 @@ export function assertCanBook(
   if (!event) {
     throw new NotFoundError();
   }
-  if (event.startsAt <= now) {
+  if (hasStarted(event, now)) {
     throw new EventStartedError();
   }
   if (tickets > event.seatsAvailable) {
@@ -37,16 +42,16 @@ export function assertCanCancel(booking: Booking, event: Event, userId: string, 
   if (booking.status === 'cancelled') {
     throw new BookingAlreadyCancelledError();
   }
-  if (event.startsAt <= now) {
+  if (hasStarted(event, now)) {
     throw new EventStartedError();
   }
 }
 
-/** Whether the list should offer Cancel. The server decides, so the frontend never repeats the rule. */
+/** Whether the list offers Cancel. The server decides, so the frontend never repeats the rule. */
 export function canCancel(
   booking: Pick<Booking, 'status'>,
   event: Pick<Event, 'startsAt'>,
   now: Date,
 ): boolean {
-  return booking.status === 'confirmed' && event.startsAt > now;
+  return booking.status === 'confirmed' && !hasStarted(event, now);
 }
