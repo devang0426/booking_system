@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Event } from '../../db/schema.js';
-import { NotEnoughSeatsError } from '../../shared/errors.js';
+import { EventStartedError, NotEnoughSeatsError } from '../../shared/errors.js';
 import { assertCanBook } from './booking.rules.js';
 
 const NOW = new Date('2026-12-01T00:00:00.000Z');
@@ -46,5 +46,16 @@ describe('assertCanBook', () => {
 
     expect(book).toThrow(NotEnoughSeatsError);
     expect(book).toThrow('Only 3 seats left. Choose 3 or fewer.');
+  });
+
+  it.each([
+    ['at now', '2026-12-01T00:00:00.000Z'],
+    ['before now', '2026-11-30T23:59:59.000Z'],
+  ])('throws EventStartedError for an event that starts %s', (_case, startsAt) => {
+    const event = eventWith({ startsAt: new Date(startsAt) });
+
+    const book = () => assertCanBook(event, 1, NOW);
+
+    expect(book).toThrow(EventStartedError);
   });
 });
