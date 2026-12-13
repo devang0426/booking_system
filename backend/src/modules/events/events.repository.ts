@@ -1,4 +1,4 @@
-import { eq, gt } from 'drizzle-orm';
+import { asc, eq, gt } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
 import { type Event, events, type NewEvent } from '../../db/schema.js';
@@ -25,9 +25,13 @@ export class EventsRepository {
     return event;
   }
 
-  /** Events that start after now. */
+  /** Events that start after now, soonest first. */
   async findUpcoming(now: Date): Promise<Event[]> {
-    return this.db.select().from(events).where(gt(events.startsAt, now));
+    return this.db
+      .select()
+      .from(events)
+      .where(gt(events.startsAt, now))
+      .orderBy(asc(events.startsAt));
   }
 
   /** Returns undefined when no event has this ID. */
