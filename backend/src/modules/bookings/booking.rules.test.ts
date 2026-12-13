@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Event } from '../../db/schema.js';
+import { NotEnoughSeatsError } from '../../shared/errors.js';
 import { assertCanBook } from './booking.rules.js';
 
 const NOW = new Date('2026-12-01T00:00:00.000Z');
@@ -36,5 +37,14 @@ describe('assertCanBook', () => {
     const book = () => assertCanBook(event, 3, NOW);
 
     expect(book).not.toThrow();
+  });
+
+  it('throws NotEnoughSeatsError, naming the seats left, for one more than available', () => {
+    const event = eventWith({ seatsAvailable: 3 });
+
+    const book = () => assertCanBook(event, 4, NOW);
+
+    expect(book).toThrow(NotEnoughSeatsError);
+    expect(book).toThrow('Only 3 seats left. Choose 3 or fewer.');
   });
 });
