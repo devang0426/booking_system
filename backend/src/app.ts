@@ -10,6 +10,9 @@ import { AuthService } from './modules/auth/auth.service.js';
 import { DEFAULT_PASSWORD_COST } from './modules/auth/password.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { UsersRepository } from './modules/auth/users.repository.js';
+import { BookingsRepository } from './modules/bookings/bookings.repository.js';
+import { createBookingsRouter } from './modules/bookings/bookings.routes.js';
+import { BookingsService } from './modules/bookings/bookings.service.js';
 import { EventsRepository } from './modules/events/events.repository.js';
 import { createEventsRouter } from './modules/events/events.routes.js';
 import { EventsService } from './modules/events/events.service.js';
@@ -44,6 +47,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Express {
   const deps = resolveDeps(overrides);
   const authService = new AuthService(new UsersRepository(deps.db), deps.tokens, deps.passwordCost);
   const eventsService = new EventsService(new EventsRepository(deps.db), deps.clock);
+  const bookingsService = new BookingsService(new BookingsRepository(deps.db), deps.clock);
 
   const app = express();
 
@@ -55,6 +59,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Express {
   });
   app.use('/api/auth', createAuthRouter(authService));
   app.use('/api/events', createEventsRouter(eventsService, deps.tokens));
+  app.use('/api', createBookingsRouter(bookingsService, deps.tokens));
 
   app.use(notFound);
   app.use(errorHandler);
