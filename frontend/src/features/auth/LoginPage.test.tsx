@@ -1,11 +1,14 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { apiFetch } from '../../api/client';
+import { RequireAuth } from '../../auth/RequireAuth';
 import { readSession } from '../../auth/session-storage';
 import { makeSession, renderWithProviders } from '../../test/render';
 import { LoginPage } from './LoginPage';
+import { RegisterPage } from './RegisterPage';
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -91,5 +94,37 @@ describe('LoginPage', () => {
     renderLogin({ session: makeSession('user') });
 
     expect(screen.getByRole('heading', { name: 'Events home' })).toBeInTheDocument();
+  });
+
+  it('says the session expired, once, after the server rejects the saved token', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(401, {
+        error: { code: 'UNAUTHENTICATED', message: 'Please log in to continue.' },
+      }),
+    );
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/"
+          element={
+            <RequireAuth>
+              <h1>Events home</h1>
+            </RequireAuth>
+          }
+        />
+      </Routes>,
+      { route: '/', session: makeSession('user') },
+    );
+
+    await act(() => apiFetch('/api/events').catch(() => {}));
+
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Your session expired. Log in again.');
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('link', { name: 'Create an account' }));
+    await user.click(screen.getByRole('link', { name: 'Log in' }));
+    expect(screen.queryByText('Your session expired. Log in again.')).not.toBeInTheDocument();
   });
 });
