@@ -2,7 +2,7 @@ import { DrizzleQueryError } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 
 import { fixedClock } from '../../../test/helpers/clock.js';
-import { EventCodeTakenError } from '../../shared/errors.js';
+import { EventCodeTakenError, EventHasBookingsError } from '../../shared/errors.js';
 import type { EventsRepository } from './events.repository.js';
 import { EventsService } from './events.service.js';
 
@@ -14,6 +14,19 @@ function uniqueCodeViolation(): DrizzleQueryError {
   });
 
   return new DrizzleQueryError('insert into "events" ...', [], cause);
+}
+
+// What Postgres raises when an event is deleted while a booking still points at it.
+function bookingStillReferencesEvent(): DrizzleQueryError {
+  const cause = Object.assign(
+    new Error('update or delete on table "events" violates foreign key'),
+    {
+      code: '23503',
+      constraint: 'bookings_event_id_events_id_fk',
+    },
+  );
+
+  return new DrizzleQueryError('delete from "events" ...', [], cause);
 }
 
 const eventInput = {
@@ -40,5 +53,22 @@ describe('EventsService.createEvent', () => {
     const create = service.createEvent(eventInput);
 
     await expect(create).rejects.toBeInstanceOf(EventCodeTakenError);
+  });
+});
+
+describe('EventsService.deleteEvent', () => {
+  it('throws EventHasBookingsError when a booking arrives between the check and the delete', async () => {
+    // hasConfirmedBookings saw none, but a booking was made before the delete ran.
+    const events = {
+      hasConfirmedBookings: async () => false,
+      delete: async () => {
+        throw bookingStillReferencesEvent();
+      },
+    } as unknown as EventsRepository;
+    const service = new EventsService(events, fixedClock('2026-12-01T00:00:00.000Z'));
+
+    const deletion = service.deleteEvent('00000000-0000-4000-8000-000000000001');
+
+    await expect(deletion).rejects.toBeInstanceOf(EventHasBookingsError);
   });
 });
