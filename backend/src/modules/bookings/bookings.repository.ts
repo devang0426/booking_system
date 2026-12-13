@@ -17,7 +17,8 @@ export class BookingsRepository {
   /** Books seats for an event in one transaction, and returns the new booking. */
   async bookSeats({ eventId, userId, tickets, now }: BookSeatsInput): Promise<Booking> {
     return this.db.transaction(async (tx) => {
-      const [event] = await tx.select().from(events).where(eq(events.id, eventId));
+      // The row lock makes a second booking wait here, then check the seats this one left.
+      const [event] = await tx.select().from(events).where(eq(events.id, eventId)).for('update');
       assertCanBook(event, tickets, now);
 
       await tx
