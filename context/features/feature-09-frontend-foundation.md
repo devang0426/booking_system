@@ -1,6 +1,6 @@
 # Feature 09: Frontend foundation
 
-**Status:** Not started
+**Status:** Done (2026-12-13)
 **Depends on:** 01 (it can start once the API contract is fixed, but it
 talks to the live API from 08)
 
@@ -92,8 +92,47 @@ pieces.
 
 ## Acceptance criteria
 
-- [ ] Every test in the test list passes.
-- [ ] The app runs at `localhost:5173`, shows the nav with the wordmark,
+- [x] Every test in the test list passes.
+- [x] The app runs at `localhost:5173`, shows the nav with the wordmark,
       and the routes guard correctly.
-- [ ] No hex values in components: every color comes from a token.
-- [ ] `npm run build` passes.
+- [x] No hex values in components: every color comes from a token.
+- [x] `npm run build` passes.
+
+## As built
+
+- **React Router 7**, pinned (`^7.18`). npm's latest is 8, but
+  `architecture.md` names 7.
+- **Token source.** `apiFetch` reads the token from `localStorage`
+  (`auth/session-storage.ts`) on every call, instead of being handed it by
+  React. That way no request can run before `AuthProvider` has wired the
+  client. `setUnauthorizedHandler` sets what a `401` does.
+- **`onUnauthorized` only fires when a token was sent.** Without a token, a
+  `401` is a wrong password on the login form (`INVALID_CREDENTIALS`), and
+  logging out would be wrong.
+- `logout()` also clears the TanStack Query cache, so the next person to
+  log in sees none of the last person's data.
+- **Dialog** follows the Motion radix pattern: `AnimatePresence` wraps
+  `{open && <Portal forceMount key="dialog">}`, with `forceMount` + `asChild`
+  + `motion.div` on Overlay and Content. It is a bottom sheet below `md:`
+  (slides up) and a centered panel from `md:` up (scales from 0.96).
+- **Extra small files:** `api/query-client.ts` (no retry on 4xx),
+  `components/ui/Field.tsx` + `field-styles.ts` (label and error shared by
+  Input and Select), `components/ui/Toaster.tsx` (sonner, bottom-center on
+  mobile, top-right on desktop), `lib/categories.ts` (labels),
+  `lib/use-media-query.ts`, `test/render.tsx` (`renderWithProviders`,
+  `makeSession`). Constants live in `.ts` files, so the react-refresh lint
+  rule stays quiet.
+- Category colors are tokens too: `text-concert`, `bg-concert-soft` and so
+  on (see `ui-context.md`).
+- `.ticket-notch` reads `--ticket-stub` (default `10rem`): how far the
+  perforation sits from the bottom (mobile) or the right (`md:` and up).
+  A mask also clips `box-shadow`, so `EventCard` should put the shadow on a
+  wrapper (or use `drop-shadow`).
+- Fontsource packages map `./*` to `./*.css`, so the import is
+  `@fontsource/big-shoulders-display/700`, without `.css`.
+- Placeholder pages fill `/login`, `/register`, `/`, `/bookings` and
+  `/admin/events` until features 10–13 replace them.
+- **Not checked in a real browser** (no browser was available in the
+  session): the dev server serves every route, and the guards are covered by
+  tests. Look at it at 375px and 1280px wide before moving on.
+- 35 frontend tests pass.

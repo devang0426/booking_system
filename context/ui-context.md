@@ -42,12 +42,12 @@ Tokens are defined in `frontend/src/styles/globals.css` inside Tailwind 4's
 
 **Category chips** each use a soft background with strong text:
 
-| Category | Text | Background |
-| -------- | ---- | ---------- |
-| Concert | `#C2381A` | `#FFE3DA` |
-| Conference | `#2F5DA8` | `#DDE7F7` |
-| Sports | `#2F7D4F` | `#DCEFE2` |
-| Theatre | `#7A3E9D` | `#EDE0F5` |
+| Category | Text | Background | Tokens |
+| -------- | ---- | ---------- | ------ |
+| Concert | `#C2381A` | `#FFE3DA` | `text-concert`, `bg-concert-soft` |
+| Conference | `#2F5DA8` | `#DDE7F7` | `text-conference`, `bg-conference-soft` |
+| Sports | `#2F7D4F` | `#DCEFE2` | `text-sports`, `bg-sports-soft` |
+| Theatre | `#7A3E9D` | `#EDE0F5` | `text-theatre`, `bg-theatre-soft` |
 
 **Contrast rule:**
 - Text on coral is always ink (`#1A1A1A`), never white, because white on

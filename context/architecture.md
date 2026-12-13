@@ -85,19 +85,30 @@ way and pass a fixed clock.
 ### Frontend (`frontend/src/`)
 
 ```
-main.tsx, App.tsx      # providers + router
-api/                   # client.ts (fetch + token + error parsing), auth.ts, events.ts, bookings.ts
-auth/                  # AuthProvider, useAuth, RequireAuth, RequireAdmin
+main.tsx, App.tsx      # providers + router (AppRoutes is exported for tests)
+api/                   # client.ts (fetch + token + error parsing), types.ts, query-client.ts,
+                       # auth.ts, events.ts, bookings.ts
+auth/                  # AuthProvider, useAuth, RequireAuth, RequireAdmin,
+                       # session-storage.ts (the `admitone.session` localStorage key)
 features/
   auth/                # LoginPage, RegisterPage
   events/              # EventsPage, EventCard, EventFilters, BookDialog
   bookings/            # MyBookingsPage, BookingRow
   admin/               # AdminEventsPage, EventForm, AddSeatsDialog, DeleteEventDialog
-components/ui/         # Button, Input, Select, Dialog, Badge, Card, EmptyState
+components/ui/         # Button, Input, Select, Field, Dialog, Badge, CategoryChip, Stamp,
+                       # Skeleton, EmptyState, ErrorPanel, Toaster
 components/layout/     # AppShell, NavBar
-lib/                   # cn(), formatPrice(), formatDate(), event status helpers
-styles/globals.css     # Tailwind + design tokens
+lib/                   # cn(), money (formatPrice, rupeesToPaise), dates (formatEventDate),
+                       # event-status, motion values, categories, useMediaQuery
+styles/globals.css     # Tailwind + design tokens + fonts + .ticket-notch
+test/                  # setup.ts, render.tsx (renderWithProviders, makeSession)
 ```
+
+- `apiFetch` reads the token from the saved session on every call, so it never
+  depends on React render order. It calls the unauthorized handler (set by
+  `AuthProvider` to log out) only on a `401` to a request that carried a token.
+  A `401` from login without a token is a wrong password, not an expired
+  session.
 
 - Only `api/` calls `fetch`. Pages use TanStack Query hooks built on `api/`.
 - The frontend decides only what to show, such as greying out the Book
