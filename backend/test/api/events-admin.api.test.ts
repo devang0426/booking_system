@@ -315,4 +315,22 @@ describe('DELETE /api/events/:id', () => {
     expect(response.body.error.code).toBe('EVENT_HAS_BOOKINGS');
     expect(await new EventsRepository(db).findById(event.id)).toBeDefined();
   });
+
+  it('returns 204 for an event with only cancelled bookings, and removes them with it', async () => {
+    const { token } = await createTestAdmin();
+    const event = await insertEvent();
+    const booker = await insertUser();
+    const cancelled = await insertBooking({
+      userId: booker.id,
+      eventId: event.id,
+      status: 'cancelled',
+      cancelledAt: new Date('2026-11-20T10:00:00.000Z'),
+    });
+
+    const response = await deleteEvent(token, event.id);
+
+    expect(response.status).toBe(204);
+    expect(await new EventsRepository(db).findById(event.id)).toBeUndefined();
+    expect(await db.select().from(bookings).where(eq(bookings.id, cancelled.id))).toEqual([]);
+  });
 });
