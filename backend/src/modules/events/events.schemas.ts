@@ -45,14 +45,26 @@ export const idParamSchema = z.object({ id: z.uuid() });
 // Query strings are text, so prices are coerced, then held to whole paise.
 const queryPaiseSchema = z.coerce.number().int().min(0);
 
-export const searchQuerySchema = z.object({
-  name: z.string().optional(),
-  venue: z.string().optional(),
-  category: z.enum(categoryEnum.enumValues).optional(),
-  from: dateTimeSchema.optional(),
-  to: dateTimeSchema.optional(),
-  minPrice: queryPaiseSchema.optional(),
-  maxPrice: queryPaiseSchema.optional(),
-});
+const searchTextSchema = z.string().trim().min(1).max(100);
+
+export const searchQuerySchema = z
+  .object({
+    name: searchTextSchema.optional(),
+    venue: searchTextSchema.optional(),
+    category: z.enum(categoryEnum.enumValues).optional(),
+    from: dateTimeSchema.optional(),
+    to: dateTimeSchema.optional(),
+    minPrice: queryPaiseSchema.optional(),
+    maxPrice: queryPaiseSchema.optional(),
+  })
+  .refine((query) => !query.from || !query.to || query.from <= query.to, {
+    path: ['to'],
+    message: 'Must be the same as or after "from".',
+  })
+  .refine(
+    (query) =>
+      query.minPrice === undefined || query.maxPrice === undefined || query.minPrice <= query.maxPrice,
+    { path: ['maxPrice'], message: 'Must be at least minPrice.' },
+  );
 
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
