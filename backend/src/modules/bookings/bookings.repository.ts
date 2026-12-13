@@ -2,6 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
 import { type Booking, bookings, events } from '../../db/schema.js';
+import { assertCanBook } from './booking.rules.js';
 
 export type BookSeatsInput = {
   eventId: string;
@@ -17,6 +18,7 @@ export class BookingsRepository {
   async bookSeats({ eventId, userId, tickets, now }: BookSeatsInput): Promise<Booking> {
     return this.db.transaction(async (tx) => {
       const [event] = await tx.select().from(events).where(eq(events.id, eventId));
+      assertCanBook(event, tickets, now);
 
       await tx
         .update(events)
