@@ -214,6 +214,22 @@ describe('GET /api/events/search', () => {
     expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} Future`]);
   });
 
+  // Each decoy would match if the character were read as a LIKE wildcard or escape.
+  it.each([
+    ['%', '100% Live', '100 Live'],
+    ['_', 'A_B', 'AXB'],
+    ['\\', 'C:\\D', 'C:D'],
+  ])('treats %s in the name as a plain character', async (_char, literal, decoy) => {
+    const tag = uniqueTag();
+    await insertEvent({ name: `${tag} ${literal}` });
+    await insertEvent({ name: `${tag} ${decoy}` });
+
+    const response = await searchEvents({ name: `${tag} ${literal}` });
+
+    expect(response.status).toBe(200);
+    expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} ${literal}`]);
+  });
+
   it('returns 401 without a token', async () => {
     const response = await request(app).get('/api/events/search');
 
