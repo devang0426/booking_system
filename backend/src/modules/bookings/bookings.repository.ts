@@ -2,7 +2,7 @@ import { desc, eq, sql } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
 import { type Booking, bookings, type Event, events } from '../../db/schema.js';
-import { assertCanBook, bookingTotal } from './booking.rules.js';
+import { assertCanBook, assertCanCancel, bookingTotal } from './booking.rules.js';
 
 export type BookSeatsInput = {
   eventId: string;
@@ -48,9 +48,11 @@ export class BookingsRepository {
   }
 
   /** Cancels a booking and gives its seats back, in one transaction. */
-  async cancel(bookingId: string, _userId: string, now: Date): Promise<Booking> {
+  async cancel(bookingId: string, userId: string, now: Date): Promise<Booking> {
     return this.db.transaction(async (tx) => {
       const [booking] = await tx.select().from(bookings).where(eq(bookings.id, bookingId));
+      const [event] = await tx.select().from(events).where(eq(events.id, booking.eventId));
+      assertCanCancel(booking, event, userId, now);
 
       const [cancelled] = await tx
         .update(bookings)
