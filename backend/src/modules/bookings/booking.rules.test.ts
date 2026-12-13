@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Event } from '../../db/schema.js';
+import type { Booking, Event } from '../../db/schema.js';
 import { EventStartedError, NotEnoughSeatsError } from '../../shared/errors.js';
-import { assertCanBook, bookingTotal } from './booking.rules.js';
+import { assertCanBook, assertCanCancel, bookingTotal } from './booking.rules.js';
 
 const NOW = new Date('2026-12-01T00:00:00.000Z');
 
@@ -18,6 +18,22 @@ function eventWith(changes: Partial<Event> = {}): Event {
     seatsAvailable: 3,
     createdAt: NOW,
     updatedAt: NOW,
+    ...changes,
+  };
+}
+
+const OWNER_ID = '00000000-0000-4000-8000-0000000000aa';
+
+function bookingWith(changes: Partial<Booking> = {}): Booking {
+  return {
+    id: '00000000-0000-4000-8000-0000000000b1',
+    userId: OWNER_ID,
+    eventId: eventWith().id,
+    tickets: 2,
+    totalPrice: 300000,
+    status: 'confirmed',
+    bookedAt: NOW,
+    cancelledAt: null,
     ...changes,
   };
 }
@@ -78,5 +94,15 @@ describe('bookingTotal', () => {
     const total = bookingTotal(event, 3);
 
     expect(total).toBe(450000);
+  });
+});
+
+describe('assertCanCancel', () => {
+  it('lets the owner cancel a confirmed booking before the event starts', () => {
+    const booking = bookingWith({ status: 'confirmed' });
+
+    const cancel = () => assertCanCancel(booking, eventWith(), OWNER_ID, NOW);
+
+    expect(cancel).not.toThrow();
   });
 });
