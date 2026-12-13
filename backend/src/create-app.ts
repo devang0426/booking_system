@@ -19,6 +19,7 @@ import { EventsService } from './modules/events/events.service.js';
 import { type Clock, systemClock } from './shared/clock.js';
 
 export type AppDeps = {
+  app: Express;
   db: Db;
   clock: Clock;
   tokens: TokenService;
@@ -49,7 +50,7 @@ function buildCorsOptions(corsOrigin?: string, nodeEnv?: string): cors.CorsOptio
   };
 }
 
-function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
+function resolveDeps(overrides: Partial<AppDeps>): Omit<AppDeps, 'app'> {
   const clock = overrides.clock ?? systemClock;
   const env =
     overrides.tokens && overrides.demo && 'corsOrigin' in overrides
@@ -88,7 +89,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Express {
   const eventsService = new EventsService(new EventsRepository(deps.db), deps.clock);
   const bookingsService = new BookingsService(new BookingsRepository(deps.db), deps.clock);
 
-  const app = express();
+  const app = overrides.app ?? express();
 
   app.use(cors(buildCorsOptions(deps.corsOrigin, deps.nodeEnv)));
   app.use(express.json());
