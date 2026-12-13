@@ -35,6 +35,9 @@ export class EventsRepository {
     if (filters.venue) {
       conditions.push(ilike(events.venue, `%${filters.venue}%`));
     }
+    if (filters.category) {
+      conditions.push(eq(events.category, filters.category));
+    }
 
     return this.db
       .select()
