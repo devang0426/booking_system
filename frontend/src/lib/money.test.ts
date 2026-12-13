@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatPrice, rupeesToPaise } from './money';
+import { formatPrice, paiseToRupees, rupeesToPaise } from './money';
 
 describe('formatPrice', () => {
   it('shows whole rupees without paise', () => {
@@ -40,5 +40,20 @@ describe('rupeesToPaise', () => {
     expect(rupeesToPaise('-5')).toBeNull();
     expect(rupeesToPaise('1.234')).toBeNull();
     expect(rupeesToPaise('1e3')).toBeNull();
+  });
+});
+
+describe('paiseToRupees', () => {
+  it('writes whole rupees without decimals, for a form field', () => {
+    expect(paiseToRupees(149900)).toBe('1499');
+  });
+
+  it('writes two decimals when there are paise', () => {
+    expect(paiseToRupees(149950)).toBe('1499.50');
+    expect(paiseToRupees(5)).toBe('0.05');
+  });
+
+  it('round-trips through rupeesToPaise', () => {
+    expect(rupeesToPaise(paiseToRupees(123456))).toBe(123456);
   });
 });
