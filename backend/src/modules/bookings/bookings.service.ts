@@ -1,5 +1,6 @@
 import type { Booking } from '../../db/schema.js';
 import type { Clock } from '../../shared/clock.js';
+import { NotFoundError } from '../../shared/errors.js';
 import { canCancel } from './booking.rules.js';
 import type { BookingsRepository, BookingWithEvent } from './bookings.repository.js';
 
@@ -17,8 +18,13 @@ export class BookingsService {
   }
 
   /** Cancels the caller's booking and gives its seats back to the event. */
-  cancel(userId: string, bookingId: string): Promise<Booking> {
-    return this.bookings.cancel(bookingId, userId, this.clock());
+  async cancel(userId: string, bookingId: string): Promise<Booking> {
+    const booking = await this.bookings.cancel(bookingId, userId, this.clock());
+    if (!booking) {
+      throw new NotFoundError();
+    }
+
+    return booking;
   }
 
   /** The caller's own bookings, newest first, each saying whether it can be cancelled now. */
