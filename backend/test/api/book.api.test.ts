@@ -91,4 +91,18 @@ describe('POST /api/events/:id/book', () => {
     expect(response.body.error.details).toEqual([{ field: 'tickets', message: expect.any(String) }]);
     expect(await seatsOf(event.id)).toBe(10);
   });
+
+  it('returns 409 NOT_ENOUGH_SEATS for more tickets than seats, and leaves the seats alone', async () => {
+    const { token } = await createTestUser();
+    const event = await insertEvent({ seatsAvailable: 3 });
+
+    const response = await book(token, event.id, { tickets: 4 });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error).toEqual({
+      code: 'NOT_ENOUGH_SEATS',
+      message: 'Only 3 seats left. Choose 3 or fewer.',
+    });
+    expect(await seatsOf(event.id)).toBe(3);
+  });
 });
