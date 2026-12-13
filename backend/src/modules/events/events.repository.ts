@@ -4,6 +4,12 @@ import type { Db } from '../../db/client.js';
 import { type Event, events, type NewEvent } from '../../db/schema.js';
 import type { SearchQuery } from './events.schemas.js';
 
+// A LIKE pattern for "contains value". Backslash is LIKE's escape character, so it is
+// escaped along with the % and _ wildcards, and user input always matches literally.
+function containsPattern(value: string): string {
+  return `%${value.replace(/[\\%_]/g, '\\$&')}%`;
+}
+
 export class EventsRepository {
   constructor(private readonly db: Db) {}
 
@@ -30,10 +36,10 @@ export class EventsRepository {
   async findUpcoming(now: Date, filters: SearchQuery = {}): Promise<Event[]> {
     const conditions: SQL[] = [gt(events.startsAt, now)];
     if (filters.name) {
-      conditions.push(ilike(events.name, `%${filters.name}%`));
+      conditions.push(ilike(events.name, containsPattern(filters.name)));
     }
     if (filters.venue) {
-      conditions.push(ilike(events.venue, `%${filters.venue}%`));
+      conditions.push(ilike(events.venue, containsPattern(filters.venue)));
     }
     if (filters.category) {
       conditions.push(eq(events.category, filters.category));
