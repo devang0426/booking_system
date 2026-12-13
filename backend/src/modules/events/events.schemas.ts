@@ -71,7 +71,9 @@ export const searchQuerySchema = z
   })
   .refine(
     (query) =>
-      query.minPrice === undefined || query.maxPrice === undefined || query.minPrice <= query.maxPrice,
+      query.minPrice === undefined ||
+      query.maxPrice === undefined ||
+      query.minPrice <= query.maxPrice,
     {
       path: ['maxPrice'],
       message: 'Must be at least minPrice.',

@@ -31,7 +31,10 @@ async function listEvents() {
 async function searchEvents(query: Record<string, string>) {
   const { token } = await createTestUser();
 
-  return request(app).get('/api/events/search').query(query).set('Authorization', `Bearer ${token}`);
+  return request(app)
+    .get('/api/events/search')
+    .query(query)
+    .set('Authorization', `Bearer ${token}`);
 }
 
 afterEach(async () => {
@@ -231,14 +234,22 @@ describe('GET /api/events/search', () => {
   });
 
   it.each([
-    ['"from" after "to"', { from: '2027-02-01T00:00:00.000Z', to: '2027-01-01T00:00:00.000Z' }, 'to'],
+    [
+      '"from" after "to"',
+      { from: '2027-02-01T00:00:00.000Z', to: '2027-01-01T00:00:00.000Z' },
+      'to',
+    ],
     ['minPrice above maxPrice', { minPrice: '60000', maxPrice: '40000' }, 'maxPrice'],
     ['a category that does not exist', { category: 'opera' }, 'category'],
     ['a price that is not a number', { minPrice: 'abc' }, 'minPrice'],
     ['a fractional price', { maxPrice: '99.5' }, 'maxPrice'],
     ['a negative price', { minPrice: '-1' }, 'minPrice'],
     ['a date that is not ISO', { from: 'next friday' }, 'from'],
-    ['a bad "from" with a good "to"', { from: 'next friday', to: '2027-01-01T00:00:00.000Z' }, 'from'],
+    [
+      'a bad "from" with a good "to"',
+      { from: 'next friday', to: '2027-01-01T00:00:00.000Z' },
+      'from',
+    ],
     ['a bad "to" with a good "from"', { from: '2027-01-01T00:00:00.000Z', to: 'soon' }, 'to'],
     ['a fractional maxPrice below minPrice', { minPrice: '100', maxPrice: '99.5' }, 'maxPrice'],
     ['a blank name', { name: '   ' }, 'name'],
