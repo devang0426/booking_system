@@ -136,4 +136,17 @@ describe('POST /api/bookings/:id/cancel', () => {
     expect(await statusOf(booking.id)).toBe('confirmed');
     expect(await seatsOf(event.id)).toBe(8);
   });
+
+  it('gives the seats back once when two cancels of one booking race', async () => {
+    const { owner, event, booking } = await bookedEvent();
+
+    const responses = await Promise.all([
+      cancel(owner.token, booking.id),
+      cancel(owner.token, booking.id),
+    ]);
+
+    const statuses = responses.map((response) => response.status).sort();
+    expect(statuses).toEqual([200, 409]);
+    expect(await seatsOf(event.id)).toBe(10);
+  });
 });
