@@ -1,6 +1,6 @@
 # Feature 11: Events dashboard and booking
 
-**Status:** Not started
+**Status:** Code done (2026-12-13); live API and visual checks pending
 **Depends on:** 10
 
 ## Goal
@@ -74,8 +74,47 @@ Book flow that respects every rule.
 
 ## Acceptance criteria
 
-- [ ] Every test in the test list passes.
+- [x] Every test in the test list passes.
 - [ ] Booking against the live API lowers "N left" on the card straight
-      away.
+      away. *Blocked: Neon has no events and no admin until feature 08
+      seeds them. Needs `frontend/.env.local` with
+      `VITE_API_URL=http://localhost:4000`.*
 - [ ] A filtered URL can be shared, and loads with the same filters.
-- [ ] It looks right at 375px, 768px and 1280px wide.
+      *Covered by tests (round-trip, `?category=sports`); not yet tried in
+      a browser.*
+- [ ] It looks right at 375px, 768px and 1280px wide. *Not yet checked; no
+      browser was available in the session.*
+
+## As built
+
+- **The URL holds readable values:** `?from=2026-12-20&minPrice=499.5`,
+  with dates as `YYYY-MM-DD` and prices in rupees. `toSearchQuery` turns
+  them into the API's ISO times (start and end of the local day) and paise.
+  `filtersFromSearchParams` drops anything invalid (an unknown category, a
+  date like `2026-13-01`, a price like `cheap`).
+- **`validateFilters`** checks the price format, max ≥ min and to ≥ from.
+  An invalid value shows an error under its field and is never sent.
+- **Debounce:** name, venue and both prices reach the URL 300ms after
+  typing stops; category chips and dates apply at once. The URL is updated
+  with `replace`, so typing doesn't fill the back button's history.
+- `EventFilters` keeps a draft. It resets the draft only when the URL
+  changes from outside (Clear filters, back button), comparing normalised
+  queries, so a half-typed value is never overwritten.
+- `useEvents` uses `keepPreviousData`, so old cards stay while new filters
+  load and the grid can animate (`aria-busy` meanwhile).
+- `useBookTickets` invalidates `['events']` and `['bookings']` on success,
+  and `['events']` on a `409` too, since our copy of the event is stale.
+- `BookDialog` follows the latest copy of the event, clamps the count if a
+  refetch lowers the seats, and clears the server error when the count
+  changes. The button reads **Confirm booking**, then "Booking…".
+- **Card:** a sold-out card's button reads "Sold out"; a started card's
+  stays "Book", disabled, with the title "Event has started". The mask
+  clips `box-shadow`, so the shadow is a `drop-shadow` on the `li`.
+  `--ticket-stub` is `5.5rem` (stub height, mobile) and `9rem` (stub
+  width, `md:` and up).
+- On mobile the filters open in the shared `Dialog`, which is already a
+  bottom sheet below `md:`.
+- New shared pieces: `lib/use-now.ts`, `test/factories.ts` (`makeEvent`),
+  `Input`'s `containerClassName`, and `Stamp`'s `data-testid="stamp"`.
+  `renderWithProviders` now also returns its `queryClient`.
+- 27 tests in `features/events`; 80 in the frontend.

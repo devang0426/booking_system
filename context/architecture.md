@@ -99,9 +99,10 @@ components/ui/         # Button, Input, Select, Field, Dialog, Badge, CategoryCh
                        # Skeleton, EmptyState, ErrorPanel, Toaster
 components/layout/     # AppShell, NavBar
 lib/                   # cn(), money (formatPrice, rupeesToPaise), dates (formatEventDate),
-                       # event-status, motion values, categories, useMediaQuery
+                       # event-status, motion values, categories, useMediaQuery, useNow
 styles/globals.css     # Tailwind + design tokens + fonts + .ticket-notch
-test/                  # setup.ts, render.tsx (renderWithProviders, makeSession)
+test/                  # setup.ts, render.tsx (renderWithProviders, makeSession),
+                       # factories.ts (makeEvent)
 ```
 
 - `apiFetch` reads the token from the saved session on every call, so it never
