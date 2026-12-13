@@ -111,6 +111,20 @@ describe('GET /api/events/search', () => {
     expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} At the club`]);
   });
 
+  it('returns only events in the given category', async () => {
+    const tag = uniqueTag();
+    await insertEvent({ name: `${tag} Cricket final`, category: 'sports' });
+    await insertEvent({ name: `${tag} Jazz night`, category: 'concert' });
+
+    const response = await searchEvents({ category: 'sports' });
+
+    expect(response.status).toBe(200);
+    expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} Cricket final`]);
+    for (const event of response.body.events) {
+      expect(event.category).toBe('sports');
+    }
+  });
+
   it('returns 401 without a token', async () => {
     const response = await request(app).get('/api/events/search');
 
