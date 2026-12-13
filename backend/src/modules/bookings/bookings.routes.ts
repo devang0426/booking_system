@@ -13,6 +13,11 @@ export function createBookingsRouter(bookings: BookingsService, tokens: TokenSer
   const router = Router();
   const signedIn = requireAuth(tokens);
 
+  router.get('/bookings/me', signedIn, async (req, res) => {
+    const mine = await bookings.listMine(signedInUser(req).id);
+    res.status(200).json({ bookings: mine });
+  });
+
   router.post(
     '/events/:id/book',
     signedIn,

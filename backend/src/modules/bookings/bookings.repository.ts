@@ -1,4 +1,4 @@
-import { eq, sql } from 'drizzle-orm';
+import { desc, eq, sql } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
 import { type Booking, bookings, events } from '../../db/schema.js';
@@ -40,5 +40,14 @@ export class BookingsRepository {
 
       return booking;
     });
+  }
+
+  /** A user's bookings, newest first. */
+  async findByUser(userId: string): Promise<Booking[]> {
+    return this.db
+      .select()
+      .from(bookings)
+      .where(eq(bookings.userId, userId))
+      .orderBy(desc(bookings.bookedAt));
   }
 }

@@ -12,4 +12,9 @@ export class BookingsService {
   book(userId: string, eventId: string, tickets: number): Promise<Booking> {
     return this.bookings.bookSeats({ eventId, userId, tickets, now: this.clock() });
   }
+
+  /** The caller's own bookings, newest first. */
+  listMine(userId: string): Promise<Booking[]> {
+    return this.bookings.findByUser(userId);
+  }
 }
