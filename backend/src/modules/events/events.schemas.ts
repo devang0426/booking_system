@@ -42,12 +42,17 @@ export type UpdateEventBody = z.infer<typeof updateEventSchema>;
 
 export const idParamSchema = z.object({ id: z.uuid() });
 
+// Query strings are text, so prices are coerced, then held to whole paise.
+const queryPaiseSchema = z.coerce.number().int().min(0);
+
 export const searchQuerySchema = z.object({
   name: z.string().optional(),
   venue: z.string().optional(),
   category: z.enum(categoryEnum.enumValues).optional(),
   from: dateTimeSchema.optional(),
   to: dateTimeSchema.optional(),
+  minPrice: queryPaiseSchema.optional(),
+  maxPrice: queryPaiseSchema.optional(),
 });
 
 export type SearchQuery = z.infer<typeof searchQuerySchema>;

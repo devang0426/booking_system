@@ -44,6 +44,12 @@ export class EventsRepository {
     if (filters.to) {
       conditions.push(lte(events.startsAt, filters.to));
     }
+    if (filters.minPrice !== undefined) {
+      conditions.push(gte(events.ticketPrice, filters.minPrice));
+    }
+    if (filters.maxPrice !== undefined) {
+      conditions.push(lte(events.ticketPrice, filters.maxPrice));
+    }
 
     return this.db
       .select()
