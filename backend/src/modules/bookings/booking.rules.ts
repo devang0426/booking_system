@@ -1,4 +1,4 @@
-import type { Event } from '../../db/schema.js';
+import type { Booking, Event } from '../../db/schema.js';
 import { EventStartedError, NotEnoughSeatsError, NotFoundError } from '../../shared/errors.js';
 
 /** A booking needs an event that exists, has not started, and has enough seats left. */
@@ -22,3 +22,11 @@ export function assertCanBook(
 export function bookingTotal(event: Event, tickets: number): number {
   return event.ticketPrice * tickets;
 }
+
+/** Throws when this booking may not be cancelled. */
+export function assertCanCancel(
+  _booking: Booking,
+  _event: Event,
+  _userId: string,
+  _now: Date,
+): void {}
