@@ -7,14 +7,16 @@ const UNKNOWN_ERROR_MESSAGE = 'Something went wrong. Please try again.';
 
 /** A failed request, carrying the server's `{ error }` fields. */
 export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-    readonly details?: ErrorDetail[],
-  ) {
+  readonly status: number;
+  readonly code: string;
+  readonly details?: ErrorDetail[];
+
+  constructor(status: number, code: string, message: string, details?: ErrorDetail[]) {
     super(message);
     this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.details = details;
   }
 }
 

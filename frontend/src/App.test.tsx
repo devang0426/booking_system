@@ -1,12 +1,38 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { App } from './App';
+import { App, AppRoutes } from './App';
+import { makeSession, renderWithProviders } from './test/render';
 
 describe('App', () => {
-  it('renders the app title', () => {
+  it('sends a visitor who is not logged in to the login page', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Admit One' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  it('shows the nav and the events page to a logged-in user', () => {
+    renderWithProviders(<AppRoutes />, { route: '/', session: makeSession('user') });
+
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
+  });
+
+  it('sends a user who opens the admin page to the events page', () => {
+    renderWithProviders(<AppRoutes />, { route: '/admin/events', session: makeSession('user') });
+
+    expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
+  });
+
+  it('shows the admin page to an admin', () => {
+    renderWithProviders(<AppRoutes />, { route: '/admin/events', session: makeSession('admin') });
+
+    expect(screen.getByRole('heading', { name: 'Manage events' })).toBeInTheDocument();
+  });
+
+  it('shows a not found page for an unknown address', () => {
+    renderWithProviders(<AppRoutes />, { route: '/nowhere', session: makeSession('user') });
+
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 });

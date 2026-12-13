@@ -108,7 +108,9 @@ describe('apiFetch', () => {
     setUnauthorizedHandler(onUnauthorized);
     writeSession(session);
     fetchMock.mockResolvedValue(
-      jsonResponse(401, { error: { code: 'UNAUTHENTICATED', message: 'Please log in to continue.' } }),
+      jsonResponse(401, {
+        error: { code: 'UNAUTHENTICATED', message: 'Please log in to continue.' },
+      }),
     );
 
     await expect(apiFetch('/api/events')).rejects.toBeInstanceOf(ApiError);

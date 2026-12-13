@@ -74,7 +74,11 @@ export function NavBar() {
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+          {menuOpen ? (
+            <X className="h-5 w-5" aria-hidden />
+          ) : (
+            <Menu className="h-5 w-5" aria-hidden />
+          )}
         </button>
       </nav>
 
@@ -91,7 +95,12 @@ export function NavBar() {
             <ul className="flex flex-col">
               {links.map((link) => (
                 <li key={link.to}>
-                  <NavLink to={link.to} end className={cn(linkClasses, 'block')} onClick={closeMenu}>
+                  <NavLink
+                    to={link.to}
+                    end
+                    className={cn(linkClasses, 'block')}
+                    onClick={closeMenu}
+                  >
                     {link.label}
                   </NavLink>
                 </li>

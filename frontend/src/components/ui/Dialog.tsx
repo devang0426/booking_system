@@ -26,7 +26,14 @@ const panelMotion = {
  * A radix Dialog with our styles and enter and exit animations. It is controlled: the parent
  * owns `open`, so AnimatePresence can keep the panel mounted while it animates out.
  */
-export function Dialog({ open, onOpenChange, title, description, children, className }: DialogProps) {
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  className,
+}: DialogProps) {
   const isDesktop = useMediaQuery(MD_UP);
   const panel = isDesktop ? panelMotion.centered : panelMotion.sheet;
 
