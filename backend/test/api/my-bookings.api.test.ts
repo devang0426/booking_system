@@ -49,4 +49,45 @@ describe('GET /api/bookings/me', () => {
       older.id,
     ]);
   });
+
+  it("includes each booking's event summary and whether it can be cancelled", async () => {
+    const me = await createTestUser();
+    const upcoming = await insertEvent({ startsAt: new Date('2027-01-10T18:00:00.000Z') });
+    const started = await insertEvent({ startsAt: new Date('2026-11-10T18:00:00.000Z') });
+    const upcomingBooking = await insertBooking({
+      userId: me.user.id,
+      eventId: upcoming.id,
+      tickets: 2,
+      totalPrice: 100000,
+      bookedAt: new Date('2026-11-20T10:00:00.000Z'),
+    });
+    await insertBooking({
+      userId: me.user.id,
+      eventId: started.id,
+      bookedAt: new Date('2026-11-01T10:00:00.000Z'),
+    });
+
+    const response = await myBookings(me.token);
+
+    const [first, second] = response.body.bookings;
+    expect(first).toEqual({
+      id: upcomingBooking.id,
+      userId: me.user.id,
+      eventId: upcoming.id,
+      tickets: 2,
+      totalPrice: 100000,
+      status: 'confirmed',
+      bookedAt: '2026-11-20T10:00:00.000Z',
+      cancelledAt: null,
+      event: {
+        id: upcoming.id,
+        code: upcoming.code,
+        name: upcoming.name,
+        venue: upcoming.venue,
+        startsAt: '2027-01-10T18:00:00.000Z',
+      },
+      canCancel: true,
+    });
+    expect(second).toMatchObject({ event: { id: started.id }, canCancel: false });
+  });
 });
