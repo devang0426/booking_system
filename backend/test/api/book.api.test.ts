@@ -146,4 +146,19 @@ describe('POST /api/events/:id/book', () => {
     expect(response.body.error.code).toBe('UNAUTHENTICATED');
     expect(await seatsOf(event.id)).toBe(10);
   });
+
+  it('lets exactly one of two racing requests take the last seat', async () => {
+    const first = await createTestUser();
+    const second = await createTestUser();
+    const event = await insertEvent({ seatsAvailable: 1 });
+
+    const responses = await Promise.all([
+      book(first.token, event.id, { tickets: 1 }),
+      book(second.token, event.id, { tickets: 1 }),
+    ]);
+
+    const statuses = responses.map((response) => response.status).sort();
+    expect(statuses).toEqual([201, 409]);
+    expect(await seatsOf(event.id)).toBe(0);
+  });
 });
