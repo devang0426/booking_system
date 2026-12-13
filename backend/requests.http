@@ -1,0 +1,127 @@
+# Manual API checks. Works with the VS Code REST Client extension and JetBrains HTTP Client.
+# Start the API (npm run dev) and seed it (npm run db:seed) first.
+# Fill in the two passwords below from backend/.env.local, and don't commit them.
+
+@baseUrl = http://localhost:4000/api
+@adminEmail = admin@admitone.dev
+@adminPassword = <SEED_ADMIN_PASSWORD>
+@userEmail = user@admitone.dev
+@userPassword = <SEED_USER_PASSWORD>
+
+### Health
+GET {{baseUrl}}/health
+
+### Register a new user (change the email on each run: it must be unused)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Asha Rao",
+  "email": "asha+1@example.test",
+  "password": "a-long-password"
+}
+
+### Log in as the demo user
+# @name userLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Log in as the admin
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+@userToken = {{userLogin.response.body.token}}
+@adminToken = {{adminLogin.response.body.token}}
+
+### List upcoming events
+GET {{baseUrl}}/events
+Authorization: Bearer {{userToken}}
+
+### Search: any filter can be left out. Prices are paise; dates are ISO with an offset.
+# @name jazz
+GET {{baseUrl}}/events/search?name=jazz&category=concert&minPrice=0&maxPrice=500000
+Authorization: Bearer {{userToken}}
+
+# The seeded jazz night in Mumbai: it has seats and starts days from now.
+@eventId = {{jazz.response.body.$.events[0].id}}
+
+### Book 2 tickets for it
+# @name booking
+POST {{baseUrl}}/events/{{eventId}}/book
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "tickets": 2
+}
+
+### My bookings
+GET {{baseUrl}}/bookings/me
+Authorization: Bearer {{userToken}}
+
+### Cancel the booking just made
+POST {{baseUrl}}/bookings/{{booking.response.body.$.booking.id}}/cancel
+Authorization: Bearer {{userToken}}
+
+### Admin: create an event (the code must be unused; price in paise)
+# @name created
+POST {{baseUrl}}/events
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "code": "DEMO-HTTP-01",
+  "name": "Requests File Demo",
+  "venue": "Bal Gandharva Rang Mandir, Pune",
+  "category": "theatre",
+  "startsAt": "2027-01-30T19:00:00+05:30",
+  "ticketPrice": 45000,
+  "seatsAvailable": 50
+}
+
+### Admin: edit it (every field but seats; seats change through add-seats)
+PUT {{baseUrl}}/events/{{created.response.body.$.event.id}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "code": "DEMO-HTTP-01",
+  "name": "Requests File Demo (edited)",
+  "venue": "Bal Gandharva Rang Mandir, Pune",
+  "category": "theatre",
+  "startsAt": "2027-01-30T19:30:00+05:30",
+  "ticketPrice": 50000
+}
+
+### Admin: add seats (1 to 10,000)
+POST {{baseUrl}}/events/{{created.response.body.$.event.id}}/add-seats
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "seats": 25
+}
+
+### Admin: delete it
+DELETE {{baseUrl}}/events/{{created.response.body.$.event.id}}
+Authorization: Bearer {{adminToken}}
+
+### A user calling an admin action gets 403
+POST {{baseUrl}}/events/{{eventId}}/add-seats
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "seats": 1
+}
