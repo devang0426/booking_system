@@ -28,6 +28,12 @@ async function listEvents() {
   return request(app).get('/api/events').set('Authorization', `Bearer ${token}`);
 }
 
+async function searchEvents(query: Record<string, string>) {
+  const { token } = await createTestUser();
+
+  return request(app).get('/api/events/search').query(query).set('Authorization', `Bearer ${token}`);
+}
+
 afterEach(async () => {
   await cleanup();
 });
@@ -79,5 +85,18 @@ describe('GET /api/events', () => {
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHENTICATED');
+  });
+});
+
+describe('GET /api/events/search', () => {
+  it('matches part of the name, ignoring case', async () => {
+    const tag = uniqueTag();
+    await insertEvent({ name: `${tag} Late Night JAZZ` });
+    await insertEvent({ name: `${tag} Rock Evening` });
+
+    const response = await searchEvents({ name: 'jazz' });
+
+    expect(response.status).toBe(200);
+    expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} Late Night JAZZ`]);
   });
 });
