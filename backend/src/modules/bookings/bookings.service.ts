@@ -1,6 +1,9 @@
 import type { Booking } from '../../db/schema.js';
 import type { Clock } from '../../shared/clock.js';
-import type { BookingsRepository } from './bookings.repository.js';
+import { canCancel } from './booking.rules.js';
+import type { BookingsRepository, BookingWithEvent } from './bookings.repository.js';
+
+export type MyBooking = BookingWithEvent & { canCancel: boolean };
 
 export class BookingsService {
   constructor(
@@ -13,8 +16,14 @@ export class BookingsService {
     return this.bookings.bookSeats({ eventId, userId, tickets, now: this.clock() });
   }
 
-  /** The caller's own bookings, newest first. */
-  listMine(userId: string): Promise<Booking[]> {
-    return this.bookings.findByUser(userId);
+  /** The caller's own bookings, newest first, each saying whether it can be cancelled now. */
+  async listMine(userId: string): Promise<MyBooking[]> {
+    const now = this.clock();
+    const mine = await this.bookings.findByUser(userId);
+
+    return mine.map((booking) => ({
+      ...booking,
+      canCancel: canCancel(booking, booking.event, now),
+    }));
   }
 }

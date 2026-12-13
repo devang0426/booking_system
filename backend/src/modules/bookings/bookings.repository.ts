@@ -1,7 +1,7 @@
 import { desc, eq, sql } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
-import { type Booking, bookings, events } from '../../db/schema.js';
+import { type Booking, bookings, type Event, events } from '../../db/schema.js';
 import { assertCanBook, bookingTotal } from './booking.rules.js';
 
 export type BookSeatsInput = {
@@ -10,6 +10,11 @@ export type BookSeatsInput = {
   tickets: number;
   now: Date;
 };
+
+/** What a booking list shows about each event. */
+export type EventSummary = Pick<Event, 'id' | 'code' | 'name' | 'venue' | 'startsAt'>;
+
+export type BookingWithEvent = Booking & { event: EventSummary };
 
 export class BookingsRepository {
   constructor(private readonly db: Db) {}
@@ -42,12 +47,24 @@ export class BookingsRepository {
     });
   }
 
-  /** A user's bookings, newest first. */
-  async findByUser(userId: string): Promise<Booking[]> {
-    return this.db
-      .select()
+  /** A user's bookings, each with a summary of its event, newest first. */
+  async findByUser(userId: string): Promise<BookingWithEvent[]> {
+    const rows = await this.db
+      .select({
+        booking: bookings,
+        event: {
+          id: events.id,
+          code: events.code,
+          name: events.name,
+          venue: events.venue,
+          startsAt: events.startsAt,
+        },
+      })
       .from(bookings)
+      .innerJoin(events, eq(bookings.eventId, events.id))
       .where(eq(bookings.userId, userId))
       .orderBy(desc(bookings.bookedAt));
+
+    return rows.map(({ booking, event }) => ({ ...booking, event }));
   }
 }
