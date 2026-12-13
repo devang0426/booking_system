@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import { type LoginInput, useLogin } from '../../api/auth';
@@ -11,9 +11,18 @@ import { type FieldErrors, validateLogin } from './validation';
 
 export function LoginPage() {
   const auth = useAuth();
+  const { sessionExpired, clearSessionExpired } = auth;
   const loginRequest = useLogin();
+  // Kept for this visit only, then cleared, so coming back to /login doesn't repeat it.
+  const [showExpired] = useState(sessionExpired);
   const [values, setValues] = useState<LoginInput>({ email: '', password: '' });
   const [errors, setErrors] = useState<FieldErrors<keyof LoginInput>>({});
+
+  useEffect(() => {
+    if (sessionExpired) {
+      clearSessionExpired();
+    }
+  }, [sessionExpired, clearSessionExpired]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,6 +40,11 @@ export function LoginPage() {
     <AuthLayout>
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
         <h1 className="font-display text-3xl font-extrabold tracking-tight">Log in</h1>
+        {showExpired && !loginRequest.error && (
+          <p role="status" className="rounded-md bg-warning-soft px-4 py-3 text-sm text-ink">
+            Your session expired. Log in again.
+          </p>
+        )}
         {loginRequest.error && <FormAlert message={loginRequest.error.message} />}
 
         <Input
