@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Event } from '../../db/schema.js';
 import { EventStartedError, NotEnoughSeatsError } from '../../shared/errors.js';
-import { assertCanBook } from './booking.rules.js';
+import { assertCanBook, bookingTotal } from './booking.rules.js';
 
 const NOW = new Date('2026-12-01T00:00:00.000Z');
 
@@ -68,5 +68,15 @@ describe('assertCanBook', () => {
     const book = () => assertCanBook(event, 1, NOW);
 
     expect(book).toThrow(EventStartedError);
+  });
+});
+
+describe('bookingTotal', () => {
+  it('multiplies the ticket price in paise by the tickets', () => {
+    const event = eventWith({ ticketPrice: 150000 });
+
+    const total = bookingTotal(event, 3);
+
+    expect(total).toBe(450000);
   });
 });

@@ -2,7 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
 import { type Booking, bookings, events } from '../../db/schema.js';
-import { assertCanBook } from './booking.rules.js';
+import { assertCanBook, bookingTotal } from './booking.rules.js';
 
 export type BookSeatsInput = {
   eventId: string;
@@ -32,7 +32,7 @@ export class BookingsRepository {
           userId,
           eventId,
           tickets,
-          totalPrice: event.ticketPrice * tickets,
+          totalPrice: bookingTotal(event, tickets),
           status: 'confirmed',
           bookedAt: now,
         })

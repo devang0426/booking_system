@@ -17,3 +17,8 @@ export function assertCanBook(
     throw new NotEnoughSeatsError(event.seatsAvailable);
   }
 }
+
+/** The booking's total in paise, from the event's price now. It is never recalculated. */
+export function bookingTotal(event: Event, tickets: number): number {
+  return event.ticketPrice * tickets;
+}
