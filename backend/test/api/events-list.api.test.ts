@@ -230,6 +230,42 @@ describe('GET /api/events/search', () => {
     expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} ${literal}`]);
   });
 
+  it.each([
+    ['"from" after "to"', { from: '2027-02-01T00:00:00.000Z', to: '2027-01-01T00:00:00.000Z' }, 'to'],
+    ['minPrice above maxPrice', { minPrice: '60000', maxPrice: '40000' }, 'maxPrice'],
+    ['a category that does not exist', { category: 'opera' }, 'category'],
+    ['a price that is not a number', { minPrice: 'abc' }, 'minPrice'],
+    ['a fractional price', { maxPrice: '99.5' }, 'maxPrice'],
+    ['a negative price', { minPrice: '-1' }, 'minPrice'],
+    ['a date that is not ISO', { from: 'next friday' }, 'from'],
+    ['a blank name', { name: '   ' }, 'name'],
+    ['a name over 100 characters', { name: 'a'.repeat(101) }, 'name'],
+    ['a blank venue', { venue: '   ' }, 'venue'],
+    ['a venue over 100 characters', { venue: 'a'.repeat(101) }, 'venue'],
+  ])('returns 400 VALIDATION_FAILED for %s', async (_case, query, field) => {
+    const response = await searchEvents(query);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+    expect(response.body.error.details).toEqual([{ field, message: expect.any(String) }]);
+  });
+
+  it('allows ranges whose two ends are equal', async () => {
+    const tag = uniqueTag();
+    const startsAt = '2027-01-10T18:00:00.000Z';
+    await insertEvent({ name: tag, startsAt: new Date(startsAt), ticketPrice: 50000 });
+
+    const response = await searchEvents({
+      from: startsAt,
+      to: startsAt,
+      minPrice: '50000',
+      maxPrice: '50000',
+    });
+
+    expect(response.status).toBe(200);
+    expect(namesWithTag(response.body.events, tag)).toEqual([tag]);
+  });
+
   it('returns 401 without a token', async () => {
     const response = await request(app).get('/api/events/search');
 
