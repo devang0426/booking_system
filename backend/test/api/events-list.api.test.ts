@@ -145,6 +145,31 @@ describe('GET /api/events/search', () => {
     ]);
   });
 
+  it('returns events priced from minPrice to maxPrice, including both ends', async () => {
+    const tag = uniqueTag();
+    const prices = [
+      ['Below', 39999],
+      ['At min', 40000],
+      ['Inside', 50000],
+      ['At max', 60000],
+      ['Above', 60001],
+    ] as const;
+    for (const [index, [label, ticketPrice]] of prices.entries()) {
+      // A day apart, so "soonest first" gives a fixed order.
+      const startsAt = new Date(Date.UTC(2027, 0, index + 1, 18));
+      await insertEvent({ name: `${tag} ${label}`, ticketPrice, startsAt });
+    }
+
+    const response = await searchEvents({ minPrice: '40000', maxPrice: '60000' });
+
+    expect(response.status).toBe(200);
+    expect(namesWithTag(response.body.events, tag)).toEqual([
+      `${tag} At min`,
+      `${tag} Inside`,
+      `${tag} At max`,
+    ]);
+  });
+
   it('returns 401 without a token', async () => {
     const response = await request(app).get('/api/events/search');
 
