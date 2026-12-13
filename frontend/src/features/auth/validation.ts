@@ -1,5 +1,4 @@
-export type LoginInput = { email: string; password: string };
-export type RegisterInput = LoginInput & { name: string };
+import type { LoginInput, RegisterInput } from '../../api/auth';
 
 /** One message per field that needs fixing. An empty object means the form can be sent. */
 export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;

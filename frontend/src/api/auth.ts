@@ -1,6 +1,8 @@
-import type { LoginInput, RegisterInput } from '../features/auth/validation';
 import { apiFetch } from './client';
 import type { Session } from './types';
+
+export type LoginInput = { email: string; password: string };
+export type RegisterInput = LoginInput & { name: string };
 
 /** Creates an account. The server always gives the role `user`. */
 export function register(input: RegisterInput): Promise<Session> {
