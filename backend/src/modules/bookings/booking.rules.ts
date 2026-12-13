@@ -1,8 +1,15 @@
 import type { Event } from '../../db/schema.js';
-import { EventStartedError, NotEnoughSeatsError } from '../../shared/errors.js';
+import { EventStartedError, NotEnoughSeatsError, NotFoundError } from '../../shared/errors.js';
 
-/** A booking needs an event that has not started, with enough seats left. */
-export function assertCanBook(event: Event, tickets: number, now: Date): void {
+/** A booking needs an event that exists, has not started, and has enough seats left. */
+export function assertCanBook(
+  event: Event | undefined,
+  tickets: number,
+  now: Date,
+): asserts event is Event {
+  if (!event) {
+    throw new NotFoundError();
+  }
   if (event.startsAt <= now) {
     throw new EventStartedError();
   }
