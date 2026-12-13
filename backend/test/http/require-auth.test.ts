@@ -3,7 +3,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
 import { errorHandler } from '../../src/http/error-handler.js';
-import { requireAuth } from '../../src/http/require-auth.js';
+import { requireAuth, signedInUser } from '../../src/http/require-auth.js';
 import { TokenService } from '../../src/modules/auth/token.service.js';
 import { systemClock } from '../../src/shared/clock.js';
 import { fixedClock } from '../helpers/clock.js';
@@ -86,5 +86,20 @@ describe('requireAuth', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.user).toEqual(user);
+  });
+});
+
+describe('signedInUser', () => {
+  it('returns 401 when a route forgot requireAuth, instead of reading no user', async () => {
+    const app = express();
+    app.get('/unguarded', (req, res) => {
+      res.json({ user: signedInUser(req) });
+    });
+    app.use(errorHandler);
+
+    const response = await request(app).get('/unguarded');
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
   });
 });
