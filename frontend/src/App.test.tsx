@@ -52,6 +52,12 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Manage events' })).toBeInTheDocument();
   });
 
+  it('redirects /admin to /admin/events', () => {
+    renderWithProviders(<AppRoutes />, { route: '/admin', session: makeSession('admin') });
+
+    expect(screen.getByRole('heading', { name: 'Manage events' })).toBeInTheDocument();
+  });
+
   it('shows a not found page for an unknown address', () => {
     renderWithProviders(<AppRoutes />, { route: '/nowhere', session: makeSession('user') });
 

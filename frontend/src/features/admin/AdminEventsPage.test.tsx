@@ -50,4 +50,27 @@ describe('AdminEventsPage', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Edit event' });
     expect(within(dialog).getByLabelText('Name')).toHaveValue('Jazz Night');
   });
+
+  it('shows summary stats and filters events by search text', async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        jsonResponse(200, {
+          events: [
+            makeEvent({ id: '1', code: 'JAZZ-01', name: 'Jazz Night', seatsAvailable: 50 }),
+            makeEvent({ id: '2', code: 'ROCK-01', name: 'Indie Rock', seatsAvailable: 0 }),
+          ],
+        }),
+      ),
+    );
+    renderWithProviders(<AdminEventsPage />, { session: makeSession('admin') });
+
+    expect(await screen.findByText('Jazz Night')).toBeInTheDocument();
+    expect(screen.getByText('Indie Rock')).toBeInTheDocument();
+    expect(screen.getByLabelText('Summary')).toHaveTextContent('50');
+
+    await userEvent.type(screen.getByLabelText('Filter events'), 'rock');
+
+    expect(screen.queryByText('Jazz Night')).not.toBeInTheDocument();
+    expect(screen.getByText('Indie Rock')).toBeInTheDocument();
+  });
 });

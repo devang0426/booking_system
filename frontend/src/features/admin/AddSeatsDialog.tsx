@@ -50,10 +50,19 @@ export function AddSeatsDialog({ event, open, onOpenChange }: AddSeatsDialogProp
     );
   }
 
+  function changeOpen(next: boolean) {
+    if (!next) {
+      setText('');
+      setError(undefined);
+      addSeats.reset();
+    }
+    onOpenChange(next);
+  }
+
   return (
     <Dialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={changeOpen}
       title="Add seats"
       description={`${event.name} has ${event.seatsAvailable} left now.`}
     >
@@ -69,11 +78,19 @@ export function AddSeatsDialog({ event, open, onOpenChange }: AddSeatsDialogProp
           placeholder="50"
           className="font-mono"
           value={text}
-          onChange={(input) => setText(input.target.value)}
+          onChange={(input) => {
+            setText(input.target.value);
+            if (error) {
+              setError(undefined);
+            }
+            if (addSeats.error) {
+              addSeats.reset();
+            }
+          }}
           error={error}
         />
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+          <Button variant="secondary" onClick={() => changeOpen(false)}>
             Cancel
           </Button>
           <Button type="submit" loading={addSeats.isPending} loadingText="Adding…">

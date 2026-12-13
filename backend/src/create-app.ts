@@ -6,7 +6,7 @@ import { type Db, db } from './db/client.js';
 import { errorHandler } from './http/error-handler.js';
 import { notFound } from './http/not-found.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
-import { AuthService } from './modules/auth/auth.service.js';
+import { AuthService, type DemoLoginConfig } from './modules/auth/auth.service.js';
 import { DEFAULT_PASSWORD_COST } from './modules/auth/password.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { UsersRepository } from './modules/auth/users.repository.js';
@@ -23,15 +23,43 @@ export type AppDeps = {
   clock: Clock;
   tokens: TokenService;
   passwordCost: number;
+  demo: DemoLoginConfig;
+  corsOrigin?: string;
+  nodeEnv?: string;
 };
+
+function buildCorsOptions(corsOrigin?: string, nodeEnv?: string): cors.CorsOptions {
+  const allowed = new Set<string>();
+  if (corsOrigin) {
+    allowed.add(corsOrigin.replace(/\/+$/, ''));
+  }
+  if (nodeEnv !== 'production') {
+    allowed.add('http://localhost:5173');
+    allowed.add('http://127.0.0.1:5173');
+  }
+
+  return {
+    origin(requestOrigin, callback) {
+      if (!requestOrigin || allowed.has(requestOrigin.replace(/\/+$/, ''))) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
+  };
+}
 
 function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
   const clock = overrides.clock ?? systemClock;
+  const env =
+    overrides.tokens && overrides.demo && 'corsOrigin' in overrides
+      ? undefined
+      : parseEnv(process.env);
   const tokens =
     overrides.tokens ??
     new TokenService({
-      secret: parseEnv(process.env).JWT_SECRET,
-      expiresIn: parseEnv(process.env).JWT_EXPIRES_IN,
+      secret: env!.JWT_SECRET,
+      expiresIn: env!.JWT_EXPIRES_IN,
       clock,
     });
 
@@ -40,18 +68,29 @@ function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
     clock,
     tokens,
     passwordCost: overrides.passwordCost ?? DEFAULT_PASSWORD_COST,
+    demo: overrides.demo ?? {
+      enabled: env!.DEMO_LOGIN_ENABLED,
+      adminEmail: env!.SEED_ADMIN_EMAIL,
+    },
+    corsOrigin: 'corsOrigin' in overrides ? overrides.corsOrigin : env!.CORS_ORIGIN,
+    nodeEnv: overrides.nodeEnv ?? process.env.NODE_ENV,
   };
 }
 
 export function createApp(overrides: Partial<AppDeps> = {}): Express {
   const deps = resolveDeps(overrides);
-  const authService = new AuthService(new UsersRepository(deps.db), deps.tokens, deps.passwordCost);
+  const authService = new AuthService(
+    new UsersRepository(deps.db),
+    deps.tokens,
+    deps.passwordCost,
+    deps.demo,
+  );
   const eventsService = new EventsService(new EventsRepository(deps.db), deps.clock);
   const bookingsService = new BookingsService(new BookingsRepository(deps.db), deps.clock);
 
   const app = express();
 
-  app.use(cors());
+  app.use(cors(buildCorsOptions(deps.corsOrigin, deps.nodeEnv)));
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {

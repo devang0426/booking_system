@@ -1,6 +1,6 @@
 import type { Express } from 'express';
 
-import { type AppDeps, createApp } from '../../src/app.js';
+import { type AppDeps, createApp } from '../../src/create-app.js';
 import { testTokens } from './tokens.js';
 
 // bcrypt cost 4 keeps tests fast. Production uses 10.

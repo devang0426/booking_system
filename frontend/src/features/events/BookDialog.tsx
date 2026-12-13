@@ -51,8 +51,16 @@ export function BookDialog({ event, open, onOpenChange }: BookDialogProps) {
     );
   }
 
+  function changeOpen(next: boolean) {
+    if (!next) {
+      setChosen(1);
+      book.reset();
+    }
+    onOpenChange(next);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="Book tickets">
+    <Dialog open={open} onOpenChange={changeOpen} title="Book tickets">
       <div className="space-y-5">
         <div className="rounded-lg border border-dashed border-line bg-paper p-4">
           <p className="font-display text-xl leading-tight font-bold">{event.name}</p>

@@ -22,6 +22,7 @@ function renderLogin(options: Parameters<typeof renderWithProviders>[1] = {}) {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/" element={<h1>Events home</h1>} />
+      <Route path="/admin/events" element={<h1>Manage events</h1>} />
     </Routes>,
     { route: '/login', ...options },
   );
@@ -126,5 +127,41 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('link', { name: 'Create an account' }));
     await user.click(screen.getByRole('link', { name: 'Log in' }));
     expect(screen.queryByText('Your session expired. Log in again.')).not.toBeInTheDocument();
+  });
+
+  it('signs in with one click as Demo Admin and opens the admin page', async () => {
+    const adminSession = makeSession('admin');
+    fetchMock.mockResolvedValue(jsonResponse(200, adminSession));
+    renderLogin();
+
+    await userEvent.setup().click(screen.getByRole('button', { name: /demo admin/i }));
+
+    expect(await screen.findByRole('heading', { name: 'Manage events' })).toBeInTheDocument();
+    expect(readSession()).toEqual(adminSession);
+  });
+
+  it('signs in with one click as Demo User and opens the events page', async () => {
+    const userSession = makeSession('user');
+    fetchMock.mockResolvedValue(jsonResponse(200, userSession));
+    renderLogin();
+
+    await userEvent.setup().click(screen.getByRole('button', { name: /demo user/i }));
+
+    expect(await screen.findByRole('heading', { name: 'Events home' })).toBeInTheDocument();
+    expect(readSession()).toEqual(userSession);
+  });
+
+  it('shows the server error if one-click demo sign-in fails', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(404, {
+        error: { code: 'DEMO_ACCOUNT_NOT_FOUND', message: 'Demo account is not seeded yet.' },
+      }),
+    );
+    renderLogin();
+
+    await userEvent.setup().click(screen.getByRole('button', { name: /demo admin/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Demo account is not seeded yet.');
+    expect(readSession()).toBeNull();
   });
 });

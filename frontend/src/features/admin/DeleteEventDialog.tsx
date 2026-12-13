@@ -24,10 +24,17 @@ export function DeleteEventDialog({ event, open, onOpenChange }: DeleteEventDial
     });
   }
 
+  function changeOpen(next: boolean) {
+    if (!next) {
+      deleteEvent.reset();
+    }
+    onOpenChange(next);
+  }
+
   return (
     <Dialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={changeOpen}
       title={`Delete ${event.name}?`}
       description="You can't undo this. An event with confirmed bookings can't be deleted."
     >
@@ -37,7 +44,7 @@ export function DeleteEventDialog({ event, open, onOpenChange }: DeleteEventDial
         </p>
       )}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="secondary" onClick={() => onOpenChange(false)}>
+        <Button variant="secondary" onClick={() => changeOpen(false)}>
           Keep event
         </Button>
         <Button

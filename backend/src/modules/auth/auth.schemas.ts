@@ -17,3 +17,9 @@ export const loginSchema = z.object({
 });
 
 export type LoginBody = z.infer<typeof loginSchema>;
+
+export const demoLoginSchema = z.object({
+  role: z.enum(['user', 'admin']),
+});
+
+export type DemoLoginBody = z.infer<typeof demoLoginSchema>;

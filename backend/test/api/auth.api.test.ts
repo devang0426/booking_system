@@ -3,7 +3,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../src/db/client.js';
 import { createTestApp } from '../helpers/app.js';
-import { cleanup, created, uniqueSuffix } from '../helpers/factory.js';
+import { cleanup, created, insertUser, uniqueSuffix } from '../helpers/factory.js';
 
 const app = createTestApp();
 
@@ -139,5 +139,90 @@ describe('POST /api/auth/login', () => {
       code: 'INVALID_CREDENTIALS',
       message: 'Email or password is incorrect.',
     });
+  });
+});
+
+describe('POST /api/auth/demo', () => {
+  it('returns 200 with the demo admin and a token without passwordHash', async () => {
+    const admin = await insertUser({
+      name: 'Demo Admin',
+      email: `demo-admin-${uniqueSuffix()}@example.test`,
+      role: 'admin',
+    });
+    const demoApp = createTestApp({
+      demo: {
+        enabled: true,
+        adminEmail: admin.email,
+        userEmail: `missing-${uniqueSuffix()}@example.test`,
+      },
+    });
+
+    const response = await request(demoApp).post('/api/auth/demo').send({ role: 'admin' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.user).toEqual({
+      id: admin.id,
+      name: admin.name,
+      email: admin.email,
+      role: 'admin',
+    });
+    expect(response.body.token).toEqual(expect.any(String));
+  });
+
+  it('returns 200 with the demo user and a token for role user', async () => {
+    const demoUser = await insertUser({
+      name: 'Demo User',
+      email: `demo-user-${uniqueSuffix()}@example.test`,
+      role: 'user',
+    });
+    const demoApp = createTestApp({
+      demo: {
+        enabled: true,
+        adminEmail: `missing-${uniqueSuffix()}@example.test`,
+        userEmail: demoUser.email,
+      },
+    });
+
+    const response = await request(demoApp).post('/api/auth/demo').send({ role: 'user' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.user).toEqual({
+      id: demoUser.id,
+      name: demoUser.name,
+      email: demoUser.email,
+      role: 'user',
+    });
+    expect(response.body.token).toEqual(expect.any(String));
+  });
+
+  it('returns 400 VALIDATION_FAILED for an invalid role', async () => {
+    const response = await request(app).post('/api/auth/demo').send({ role: 'superadmin' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+  });
+
+  it('returns 403 DEMO_LOGIN_DISABLED when demo login is disabled', async () => {
+    const demoApp = createTestApp({ demo: { enabled: false } });
+
+    const response = await request(demoApp).post('/api/auth/demo').send({ role: 'admin' });
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe('DEMO_LOGIN_DISABLED');
+  });
+
+  it('returns 404 DEMO_ACCOUNT_NOT_FOUND when the configured demo account does not exist', async () => {
+    const demoApp = createTestApp({
+      demo: {
+        enabled: true,
+        adminEmail: `missing-admin-${uniqueSuffix()}@example.test`,
+        userEmail: `missing-user-${uniqueSuffix()}@example.test`,
+      },
+    });
+
+    const response = await request(demoApp).post('/api/auth/demo').send({ role: 'user' });
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('DEMO_ACCOUNT_NOT_FOUND');
   });
 });

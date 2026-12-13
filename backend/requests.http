@@ -41,6 +41,14 @@ Content-Type: application/json
   "password": "{{adminPassword}}"
 }
 
+### One-click demo sign-in (reviewer convenience; role is "admin" or "user")
+POST {{baseUrl}}/auth/demo
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
 @userToken = {{userLogin.response.body.token}}
 @adminToken = {{adminLogin.response.body.token}}
 

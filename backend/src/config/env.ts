@@ -6,6 +6,11 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('1d'),
   CORS_ORIGIN: z.url().optional(),
   PORT: z.coerce.number().int().positive().default(4000),
+  SEED_ADMIN_EMAIL: z.email().optional(),
+  DEMO_LOGIN_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
 });
 
 export type Env = z.infer<typeof envSchema>;

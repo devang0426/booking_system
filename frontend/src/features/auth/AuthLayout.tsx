@@ -9,18 +9,24 @@ import { spring } from '../../lib/motion';
 type RedirectState = { from?: { pathname?: string } } | null;
 
 // RequireAuth remembers the page someone tried to open, so they land back on it.
-function afterLoginPath(state: unknown): string {
+function afterLoginPath(state: unknown, fallback = '/'): string {
   const from = (state as RedirectState)?.from?.pathname;
-  return from && from !== '/login' && from !== '/register' ? from : '/';
+  return from && from !== '/login' && from !== '/register' ? from : fallback;
 }
 
 /** The two-column auth page. Logged-in visitors (including just now) go on to the app. */
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({
+  children,
+  defaultRedirect = '/',
+}: {
+  children: ReactNode;
+  defaultRedirect?: string;
+}) {
   const { user } = useAuth();
   const location = useLocation();
 
   if (user) {
-    return <Navigate to={afterLoginPath(location.state)} replace />;
+    return <Navigate to={afterLoginPath(location.state, defaultRedirect)} replace />;
   }
 
   return (

@@ -1,14 +1,18 @@
-import { Armchair, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Armchair, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 import { useEvents } from '../../api/events';
-import type { Event } from '../../api/types';
+import { CATEGORIES, type Category, type Event } from '../../api/types';
+import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { CategoryChip } from '../../components/ui/CategoryChip';
 import { Dialog } from '../../components/ui/Dialog';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorPanel } from '../../components/ui/ErrorPanel';
+import { Input } from '../../components/ui/Input';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { categoryLabels } from '../../lib/categories';
+import { cn } from '../../lib/cn';
 import { formatEventDate } from '../../lib/dates';
 import { formatPrice } from '../../lib/money';
 import { MD_UP, useMediaQuery } from '../../lib/use-media-query';
@@ -24,6 +28,58 @@ type EventActionsProps = {
 };
 
 const iconButtonClasses = 'h-9 px-2.5';
+const chipClasses = cn(
+  'h-9 rounded-md border px-3 text-sm font-semibold transition-colors',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+  'border-line bg-paper-raised text-ink-muted hover:text-ink',
+  'aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper-raised',
+);
+
+function AdminSummary({ events }: { events: Event[] }) {
+  const totalSeats = events.reduce((sum, event) => sum + event.seatsAvailable, 0);
+  const lowStock = events.filter(
+    (event) => event.seatsAvailable > 0 && event.seatsAvailable <= 10,
+  ).length;
+  const soldOut = events.filter((event) => event.seatsAvailable === 0).length;
+
+  const stats = [
+    { label: 'Upcoming events', value: events.length.toLocaleString('en-IN') },
+    { label: 'Seats available', value: totalSeats.toLocaleString('en-IN') },
+    {
+      label: 'Low stock (≤ 10)',
+      value: lowStock.toLocaleString('en-IN'),
+      tone: lowStock > 0 ? 'text-warning' : '',
+    },
+    {
+      label: 'Sold out',
+      value: soldOut.toLocaleString('en-IN'),
+      tone: soldOut > 0 ? 'text-danger' : '',
+    },
+  ];
+
+  return (
+    <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {stats.map((stat) => (
+        <div key={stat.label} className="rounded-lg border border-line bg-paper-raised p-4">
+          <p className="text-xs font-semibold tracking-[0.14em] text-ink-muted uppercase">
+            {stat.label}
+          </p>
+          <p className={cn('mt-1 font-mono text-2xl font-medium', stat.tone)}>{stat.value}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function SeatStatus({ seats }: { seats: number }) {
+  if (seats === 0) {
+    return <Badge tone="danger">Sold out</Badge>;
+  }
+  if (seats <= 10) {
+    return <Badge tone="warning">Only {seats} left</Badge>;
+  }
+  return <span className="font-mono">{seats.toLocaleString('en-IN')}</span>;
+}
 
 function EventActions({ event, onAction }: EventActionsProps) {
   return (
@@ -83,7 +139,10 @@ function EventsTable({
         </thead>
         <tbody>
           {events.map((event) => (
-            <tr key={event.id} className="border-b border-line last:border-b-0 even:bg-paper-sunken/60">
+            <tr
+              key={event.id}
+              className="border-b border-line last:border-b-0 even:bg-paper-sunken/60"
+            >
               <td className="px-4 py-3">
                 <p className="font-semibold">{event.name}</p>
                 <p className="text-ink-muted">
@@ -97,7 +156,9 @@ function EventsTable({
                 <CategoryChip category={event.category} />
               </td>
               <td className="px-4 py-3 text-right font-mono">{formatPrice(event.ticketPrice)}</td>
-              <td className="px-4 py-3 text-right font-mono">{event.seatsAvailable}</td>
+              <td className="px-4 py-3 text-right">
+                <SeatStatus seats={event.seatsAvailable} />
+              </td>
               <td className="px-4 py-3">
                 <EventActions event={event} onAction={onAction} />
               </td>
@@ -130,10 +191,12 @@ function EventCards({
           <p className="text-sm text-ink-muted">
             {formatEventDate(event.startsAt)} · {event.venue}
           </p>
-          <div className="flex items-center justify-between">
-            <p className="font-mono text-sm">
-              {formatPrice(event.ticketPrice)} · {event.seatsAvailable} seats
-            </p>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-sm">{formatPrice(event.ticketPrice)}</span>
+              <span className="text-ink-faint">·</span>
+              <SeatStatus seats={event.seatsAvailable} />
+            </div>
             <EventActions event={event} onAction={onAction} />
           </div>
         </li>
@@ -148,11 +211,37 @@ export function AdminEventsPage() {
   const isDesktop = useMediaQuery(MD_UP);
   const [action, setAction] = useState<AdminAction | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<Category | undefined>();
 
   function startAction(next: AdminAction) {
     setAction(next);
     setDialogOpen(true);
   }
+
+  const filteredEvents = useMemo(() => {
+    const list = events.data ?? [];
+    const needle = query.trim().toLowerCase();
+    return list.filter((event) => {
+      if (category && event.category !== category) {
+        return false;
+      }
+      if (!needle) {
+        return true;
+      }
+      return (
+        event.name.toLowerCase().includes(needle) ||
+        event.code.toLowerCase().includes(needle) ||
+        event.venue.toLowerCase().includes(needle)
+      );
+    });
+  }, [events.data, query, category]);
+
+  const hasFilter = Boolean(query.trim()) || category !== undefined;
+  const clearFilters = () => {
+    setQuery('');
+    setCategory(undefined);
+  };
 
   // Dialogs show the latest copy of their event, e.g. the seat count after a refetch.
   const actionEvent =
@@ -195,13 +284,67 @@ export function AdminEventsPage() {
         />
       )}
 
-      {events.data &&
-        events.data.length > 0 &&
-        (isDesktop ? (
-          <EventsTable events={events.data} onAction={startAction} />
-        ) : (
-          <EventCards events={events.data} onAction={startAction} />
-        ))}
+      {events.data && events.data.length > 0 && (
+        <>
+          <AdminSummary events={events.data} />
+
+          <div className="flex flex-col gap-3 rounded-lg bg-paper-sunken p-4 md:flex-row md:items-end md:justify-between">
+            <Input
+              label="Filter events"
+              type="search"
+              placeholder="Search name, code or venue"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="bg-paper-raised"
+              containerClassName="md:w-72"
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="group" aria-label="Category" className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className={chipClasses}
+                  aria-pressed={category === undefined}
+                  onClick={() => setCategory(undefined)}
+                >
+                  All
+                </button>
+                {CATEGORIES.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className={chipClasses}
+                    aria-pressed={category === item}
+                    onClick={() => setCategory(item)}
+                  >
+                    {categoryLabels[item]}
+                  </button>
+                ))}
+              </div>
+              {hasFilter && (
+                <Button variant="ghost" className="h-9 px-3" onClick={clearFilters}>
+                  <X className="h-4 w-4" aria-hidden />
+                  Clear
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {filteredEvents.length === 0 ? (
+            <EmptyState
+              title="No events match that search."
+              action={
+                <Button variant="secondary" onClick={clearFilters}>
+                  Clear search
+                </Button>
+              }
+            />
+          ) : isDesktop ? (
+            <EventsTable events={filteredEvents} onAction={startAction} />
+          ) : (
+            <EventCards events={filteredEvents} onAction={startAction} />
+          )}
+        </>
+      )}
 
       {action?.kind === 'create' && (
         <Dialog

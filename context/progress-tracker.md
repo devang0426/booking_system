@@ -9,7 +9,8 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Live checks of features 10 to 13 in a browser, then feature 14.
+- Live browser click-through (375px, 768px, 1280px), then feature 14
+  (Vercel deploy, README, screenshots, test report, `prompts/`).
 
 ## Completed
 
@@ -120,6 +121,24 @@ Update this file after every meaningful implementation change.
     set `SEED_ADMIN_EMAIL` in `backend/.env.local` to the admin address
     you want, e.g. `admin@admitone.dev`.
 
+- 2026-12-13: Demo one-click reviewer login & polish:
+  - Backend: added `POST /api/auth/demo` (`{ role: 'admin' | 'user' }`,
+    controlled by `DEMO_LOGIN_ENABLED` defaulting to `true`), wired
+    `CORS_ORIGIN` (+ `localhost:5173` outside production), renamed
+    `src/app.ts` to `src/create-app.ts` for Vercel Express detection, and
+    pinned `engines.node` to `22.x`.
+  - Frontend: added one-click **Demo Admin** (lands on `/admin/events`)
+    and **Demo User** (lands on `/`) buttons to `LoginPage`, added
+    `/admin` → `/admin/events` redirect, added an `Admin` role badge in
+    `NavBar`, added summary stats, search/category filter and stock badges
+    to `AdminEventsPage`, reset stale errors when closing/editing dialogs
+    and forms, and split Vite vendor chunks.
+  - Verified: backend 18 files / 160 tests, lint and build pass; frontend
+    23 files / 129 tests, lint and build pass; live API smoke test against
+    local server + Neon passed (health, demo admin & user login, create,
+    add-seats, book, cancel, delete). Browser visual check pending (Chrome
+    remote debugging unavailable in this session).
+
 ## In Progress
 
 - Feature 11, events dashboard and booking: code done, live checks pending
@@ -219,6 +238,11 @@ otherwise.
   safe by never touching rows they didn't make.
 - **`neon-serverless` Pool, not `neon-http`.** Booking and cancelling need
   real transactions with `SELECT … FOR UPDATE`, and `neon-http` has none.
+- **Deploy both apps together, at the end** (user's choice, 2026-12-13).
+  Feature 08 is now seed data only. Features 09–13 run the frontend
+  against the local backend. Feature 14 deploys the backend, then the
+  frontend, then sets `CORS_ORIGIN`. This saves a second round of CORS
+  and env changes.
 - **React Router 7, not 8** (2026-12-13). npm's latest is 8, but this
   file and `architecture.md` name 7, and 7 is enough for a small SPA.
 - **The API client reads the token from `localStorage` on each call.**

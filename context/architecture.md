@@ -39,7 +39,7 @@ p4/
 ### Backend (`backend/src/`)
 
 ```
-app.ts                 # createApp(): middleware, routes, error handler
+create-app.ts          # createApp(): middleware, routes, error handler
 index.ts               # default-exports the app (Vercel entry)
 server.ts              # app.listen() for local dev only. Its first import,
                        # config/load-local-env.ts, loads .env.local before db/client.ts reads it
@@ -135,6 +135,7 @@ Every route except auth and `GET /api/health` needs a valid
 | ------ | ---- | --- | ----- |
 | POST | `/api/auth/register` | anyone | `{ name, email, password }` → `201 { user, token }` |
 | POST | `/api/auth/login` | anyone | `{ email, password }` → `200 { user, token }` |
+| POST | `/api/auth/demo` | anyone | `{ role: 'user' \| 'admin' }` → `200 { user, token }` (one-click reviewer demo sign-in; disabled when `DEMO_LOGIN_ENABLED=false`) |
 | GET | `/api/events` | user | Upcoming events, soonest first |
 | GET | `/api/events/search` | user | Query: `name, venue, category, from, to, minPrice, maxPrice`. All optional, combined with AND. `name` and `venue` match part of the text, ignoring case, with `%`, `_` and `\` taken literally. Ranges include both ends. Upcoming events only |
 | POST | `/api/events` | admin | Create an event → `201 { event }` |
@@ -204,6 +205,7 @@ Floats are never used for money.
 - `CORS_ORIGIN` (optional; local dev doesn't need it)
 - `PORT` (default 4000, local dev server only)
 - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_PASSWORD`
+- `DEMO_LOGIN_ENABLED` (default `true`; set `false` to disable `/api/auth/demo`)
 - An empty value counts as not set, so defaults still apply.
 - Locally, values come from the first file found. Tests try `.env.test`,
   `.env.local`, then `.env`. The dev server and drizzle-kit try

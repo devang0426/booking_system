@@ -66,6 +66,12 @@ export function EventForm({ event, onDone }: EventFormProps) {
 
   function change(field: keyof EventFormValues, value: string) {
     setValues({ ...values, [field]: value });
+    if (errors[field]) {
+      setErrors({ ...errors, [field]: undefined });
+    }
+    if (request.error) {
+      request.reset();
+    }
   }
 
   function handleSubmit(submitted: FormEvent<HTMLFormElement>) {

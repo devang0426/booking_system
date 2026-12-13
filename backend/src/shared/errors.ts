@@ -88,3 +88,15 @@ export class EventHasBookingsError extends AppError {
     super(409, 'EVENT_HAS_BOOKINGS', "This event has confirmed bookings, so it can't be deleted.");
   }
 }
+
+export class DemoLoginDisabledError extends AppError {
+  constructor() {
+    super(403, 'DEMO_LOGIN_DISABLED', 'Demo sign-in is disabled.');
+  }
+}
+
+export class DemoAccountNotFoundError extends AppError {
+  constructor() {
+    super(404, 'DEMO_ACCOUNT_NOT_FOUND', 'Demo account is not seeded yet. Run npm run db:seed.');
+  }
+}

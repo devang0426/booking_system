@@ -6,6 +6,7 @@ import { Link, NavLink } from 'react-router';
 import { useAuth } from '../../auth/useAuth';
 import { cn } from '../../lib/cn';
 import { fade } from '../../lib/motion';
+import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 
 type NavItem = { to: string; label: string };
@@ -59,7 +60,10 @@ export function NavBar() {
         </ul>
 
         <div className="hidden items-center gap-3 md:flex">
-          <span className="text-sm text-ink-muted">{user?.name}</span>
+          <span className="flex items-center gap-2 text-sm text-ink-muted">
+            {user?.name}
+            {user?.role === 'admin' && <Badge tone="warning">Admin</Badge>}
+          </span>
           <Button variant="ghost" className="px-3" onClick={logout}>
             <LogOut className="h-5 w-5" aria-hidden />
             Log out
@@ -107,7 +111,10 @@ export function NavBar() {
               ))}
             </ul>
             <div className="mt-2 flex items-center justify-between border-t border-line pt-3">
-              <span className="text-sm text-ink-muted">{user?.name}</span>
+              <span className="flex items-center gap-2 text-sm text-ink-muted">
+                {user?.name}
+                {user?.role === 'admin' && <Badge tone="warning">Admin</Badge>}
+              </span>
               <Button variant="ghost" className="px-3" onClick={logout}>
                 <LogOut className="h-5 w-5" aria-hidden />
                 Log out

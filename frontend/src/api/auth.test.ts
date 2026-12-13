@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { login, register } from './auth';
+import { demoLogin, login, register } from './auth';
 import type { Session } from './types';
 
 const session: Session = {
@@ -51,5 +51,21 @@ describe('auth api', () => {
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body as string)).toEqual(input);
     expect(result).toEqual(session);
+  });
+
+  it('demoLogin posts the chosen role to /api/auth/demo and returns the session', async () => {
+    const adminSession: Session = {
+      user: { id: 'a1', name: 'Admin', email: 'admin@admitone.dev', role: 'admin' },
+      token: 'admin-token',
+    };
+    fetchMock.mockResolvedValue(jsonResponse(200, adminSession));
+
+    const result = await demoLogin('admin');
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch(/\/api\/auth\/demo$/);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({ role: 'admin' });
+    expect(result).toEqual(adminSession);
   });
 });
