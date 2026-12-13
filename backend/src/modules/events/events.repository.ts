@@ -10,6 +10,34 @@ function containsPattern(value: string): string {
   return `%${value.replace(/[\\%_]/g, '\\$&')}%`;
 }
 
+// One condition per filter given. Prices compare to undefined, as 0 is a real price.
+function filterConditions(filters: SearchQuery): SQL[] {
+  const conditions: SQL[] = [];
+  if (filters.name) {
+    conditions.push(ilike(events.name, containsPattern(filters.name)));
+  }
+  if (filters.venue) {
+    conditions.push(ilike(events.venue, containsPattern(filters.venue)));
+  }
+  if (filters.category) {
+    conditions.push(eq(events.category, filters.category));
+  }
+  if (filters.from) {
+    conditions.push(gte(events.startsAt, filters.from));
+  }
+  if (filters.to) {
+    conditions.push(lte(events.startsAt, filters.to));
+  }
+  if (filters.minPrice !== undefined) {
+    conditions.push(gte(events.ticketPrice, filters.minPrice));
+  }
+  if (filters.maxPrice !== undefined) {
+    conditions.push(lte(events.ticketPrice, filters.maxPrice));
+  }
+
+  return conditions;
+}
+
 export class EventsRepository {
   constructor(private readonly db: Db) {}
 
@@ -34,33 +62,10 @@ export class EventsRepository {
 
   /** Events that start after now and match every given filter, soonest first. */
   async findUpcoming(now: Date, filters: SearchQuery = {}): Promise<Event[]> {
-    const conditions: SQL[] = [gt(events.startsAt, now)];
-    if (filters.name) {
-      conditions.push(ilike(events.name, containsPattern(filters.name)));
-    }
-    if (filters.venue) {
-      conditions.push(ilike(events.venue, containsPattern(filters.venue)));
-    }
-    if (filters.category) {
-      conditions.push(eq(events.category, filters.category));
-    }
-    if (filters.from) {
-      conditions.push(gte(events.startsAt, filters.from));
-    }
-    if (filters.to) {
-      conditions.push(lte(events.startsAt, filters.to));
-    }
-    if (filters.minPrice !== undefined) {
-      conditions.push(gte(events.ticketPrice, filters.minPrice));
-    }
-    if (filters.maxPrice !== undefined) {
-      conditions.push(lte(events.ticketPrice, filters.maxPrice));
-    }
-
     return this.db
       .select()
       .from(events)
-      .where(and(...conditions))
+      .where(and(gt(events.startsAt, now), ...filterConditions(filters)))
       .orderBy(asc(events.startsAt));
   }
 
