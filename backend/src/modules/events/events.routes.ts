@@ -2,13 +2,15 @@ import { Router } from 'express';
 
 import { requireAdmin } from '../../http/require-admin.js';
 import { requireAuth } from '../../http/require-auth.js';
-import type { BodyRequest, IdBodyRequest, IdRequest } from '../../http/types.js';
+import type { BodyRequest, IdBodyRequest, IdRequest, QueryRequest } from '../../http/types.js';
 import { validate } from '../../http/validate.js';
 import type { TokenService } from '../auth/token.service.js';
 import {
   type CreateEventBody,
   createEventSchema,
   idParamSchema,
+  type SearchQuery,
+  searchQuerySchema,
   type UpdateEventBody,
   updateEventSchema,
 } from './events.schemas.js';
@@ -23,6 +25,17 @@ export function createEventsRouter(events: EventsService, tokens: TokenService):
     const upcoming = await events.listUpcoming();
     res.status(200).json({ events: upcoming });
   });
+
+  // Declared before any /:id route, so "search" is never read as an event ID.
+  router.get(
+    '/search',
+    signedIn,
+    validate({ query: searchQuerySchema }),
+    async (req: QueryRequest<SearchQuery>, res) => {
+      const matches = await events.search(req.query);
+      res.status(200).json({ events: matches });
+    },
+  );
 
   router.post(
     '/',

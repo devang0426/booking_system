@@ -1,7 +1,8 @@
-import { asc, eq, gt } from 'drizzle-orm';
+import { and, asc, eq, gt, ilike, type SQL } from 'drizzle-orm';
 
 import type { Db } from '../../db/client.js';
 import { type Event, events, type NewEvent } from '../../db/schema.js';
+import type { SearchQuery } from './events.schemas.js';
 
 export class EventsRepository {
   constructor(private readonly db: Db) {}
@@ -25,12 +26,17 @@ export class EventsRepository {
     return event;
   }
 
-  /** Events that start after now, soonest first. */
-  async findUpcoming(now: Date): Promise<Event[]> {
+  /** Events that start after now and match every given filter, soonest first. */
+  async findUpcoming(now: Date, filters: SearchQuery = {}): Promise<Event[]> {
+    const conditions: SQL[] = [gt(events.startsAt, now)];
+    if (filters.name) {
+      conditions.push(ilike(events.name, `%${filters.name}%`));
+    }
+
     return this.db
       .select()
       .from(events)
-      .where(gt(events.startsAt, now))
+      .where(and(...conditions))
       .orderBy(asc(events.startsAt));
   }
 

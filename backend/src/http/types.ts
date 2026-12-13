@@ -13,6 +13,9 @@ declare module 'express-serve-static-core' {
 /** A request whose body validate() has already parsed. */
 export type BodyRequest<Body> = Request<Record<string, string>, unknown, Body>;
 
+/** A request whose query string validate() has already parsed. */
+export type QueryRequest<Query> = Request<Record<string, string>, unknown, unknown, Query>;
+
 /** A request with a validated :id param. */
 export type IdRequest = Request<{ id: string }>;
 

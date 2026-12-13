@@ -38,3 +38,9 @@ export const updateEventSchema = eventInputSchema
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
 
 export const idParamSchema = z.object({ id: z.uuid() });
+
+export const searchQuerySchema = z.object({
+  name: z.string().optional(),
+});
+
+export type SearchQuery = z.infer<typeof searchQuerySchema>;

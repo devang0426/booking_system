@@ -2,7 +2,7 @@ import { isUniqueViolation } from '../../db/errors.js';
 import type { Event } from '../../db/schema.js';
 import type { Clock } from '../../shared/clock.js';
 import { EventCodeTakenError, NotFoundError, ValidationError } from '../../shared/errors.js';
-import type { CreateEventBody, UpdateEventBody } from './events.schemas.js';
+import type { CreateEventBody, SearchQuery, UpdateEventBody } from './events.schemas.js';
 import type { EventsRepository } from './events.repository.js';
 
 const CODE_CONSTRAINT = 'events_code_unique';
@@ -37,6 +37,11 @@ export class EventsService {
   /** Lists only events that haven't started yet. */
   listUpcoming(): Promise<Event[]> {
     return this.events.findUpcoming(this.clock());
+  }
+
+  /** Finds upcoming events that match every given filter. Past events never match. */
+  search(filters: SearchQuery): Promise<Event[]> {
+    return this.events.findUpcoming(this.clock(), filters);
   }
 
   /** Creates an event that starts in the future, with a code no other event uses. */
