@@ -8,6 +8,7 @@ import { RequireAdmin } from './auth/RequireAdmin';
 import { RequireAuth } from './auth/RequireAuth';
 import { AppShell } from './components/layout/AppShell';
 import { Toaster } from './components/ui/Toaster';
+import { EventsPage } from './features/events/EventsPage';
 import { NotFoundPage } from './features/not-found/NotFoundPage';
 import { PlaceholderPage } from './features/placeholder/PlaceholderPage';
 import { PublicPlaceholderPage } from './features/placeholder/PublicPlaceholderPage';
@@ -55,15 +56,7 @@ export function AppRoutes() {
           </RequireAuth>
         }
       >
-        <Route
-          index
-          element={
-            <PlaceholderPage
-              title="Upcoming events"
-              note="The events dashboard comes in feature 11."
-            />
-          }
-        />
+        <Route index element={<EventsPage />} />
         <Route
           path="bookings"
           element={<PlaceholderPage title="My bookings" note="Your bookings come in feature 12." />}

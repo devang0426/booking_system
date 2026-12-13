@@ -1,10 +1,22 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { App, AppRoutes } from './App';
 import { makeSession, renderWithProviders } from './test/render';
 
 describe('App', () => {
+  beforeEach(() => {
+    // The events page loads events; an empty list is enough here.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify({ events: [] })))),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('sends a visitor who is not logged in to the login page', () => {
     render(<App />);
 
