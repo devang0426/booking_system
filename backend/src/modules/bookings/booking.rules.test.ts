@@ -7,7 +7,7 @@ import {
   ForbiddenError,
   NotEnoughSeatsError,
 } from '../../shared/errors.js';
-import { assertCanBook, assertCanCancel, bookingTotal } from './booking.rules.js';
+import { assertCanBook, assertCanCancel, bookingTotal, canCancel } from './booking.rules.js';
 
 const NOW = new Date('2026-12-01T00:00:00.000Z');
 
@@ -137,5 +137,24 @@ describe('assertCanCancel', () => {
     const cancel = () => assertCanCancel(bookingWith(), event, OWNER_ID, NOW);
 
     expect(cancel).toThrow(EventStartedError);
+  });
+});
+
+describe('canCancel', () => {
+  const FUTURE = '2027-03-01T19:30:00.000Z';
+  const STARTED = '2026-12-01T00:00:00.000Z';
+
+  it.each([
+    ['confirmed', FUTURE, true],
+    ['confirmed', STARTED, false],
+    ['cancelled', FUTURE, false],
+    ['cancelled', STARTED, false],
+  ] as const)('gives a %s booking of an event at %s: %s', (status, startsAt, expected) => {
+    const booking = bookingWith({ status });
+    const event = eventWith({ startsAt: new Date(startsAt) });
+
+    const result = canCancel(booking, event, NOW);
+
+    expect(result).toBe(expected);
   });
 });
