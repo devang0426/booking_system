@@ -1,4 +1,4 @@
-import { isUniqueViolation } from '../../db/errors.js';
+import { isForeignKeyViolation, isUniqueViolation } from '../../db/errors.js';
 import type { Event } from '../../db/schema.js';
 import type { Clock } from '../../shared/clock.js';
 import {
@@ -11,6 +11,7 @@ import type { CreateEventBody, SearchQuery, UpdateEventBody } from './events.sch
 import type { EventsRepository } from './events.repository.js';
 
 const CODE_CONSTRAINT = 'events_code_unique';
+const BOOKING_EVENT_CONSTRAINT = 'bookings_event_id_events_id_fk';
 
 // The findByCode check gives the clear error. This covers two requests racing past it.
 async function withCodeTakenError<T>(write: Promise<T>): Promise<T> {
@@ -19,6 +20,19 @@ async function withCodeTakenError<T>(write: Promise<T>): Promise<T> {
   } catch (error) {
     if (isUniqueViolation(error, CODE_CONSTRAINT)) {
       throw new EventCodeTakenError();
+    }
+    throw error;
+  }
+}
+
+// The hasConfirmedBookings check gives the clear error. This covers a booking made just
+// after it: the foreign key stops the delete, and the transaction rolls back.
+async function withHasBookingsError<T>(write: Promise<T>): Promise<T> {
+  try {
+    return await write;
+  } catch (error) {
+    if (isForeignKeyViolation(error, BOOKING_EVENT_CONSTRAINT)) {
+      throw new EventHasBookingsError();
     }
     throw error;
   }
@@ -90,7 +104,7 @@ export class EventsService {
     if (await this.events.hasConfirmedBookings(id)) {
       throw new EventHasBookingsError();
     }
-    if (!(await this.events.delete(id))) {
+    if (!(await withHasBookingsError(this.events.delete(id)))) {
       throw new NotFoundError();
     }
   }
