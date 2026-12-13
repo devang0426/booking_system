@@ -41,6 +41,7 @@ export const idParamSchema = z.object({ id: z.uuid() });
 
 export const searchQuerySchema = z.object({
   name: z.string().optional(),
+  venue: z.string().optional(),
 });
 
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
