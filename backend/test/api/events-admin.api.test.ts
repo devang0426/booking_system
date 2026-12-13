@@ -302,4 +302,17 @@ describe('DELETE /api/events/:id', () => {
     expect(response.status).toBe(403);
     expect(await new EventsRepository(db).findById(event.id)).toBeDefined();
   });
+
+  it('returns 409 EVENT_HAS_BOOKINGS for an event with a confirmed booking, and the event stays', async () => {
+    const { token } = await createTestAdmin();
+    const event = await insertEvent();
+    const booker = await insertUser();
+    await insertBooking({ userId: booker.id, eventId: event.id, status: 'confirmed' });
+
+    const response = await deleteEvent(token, event.id);
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('EVENT_HAS_BOOKINGS');
+    expect(await new EventsRepository(db).findById(event.id)).toBeDefined();
+  });
 });
