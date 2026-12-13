@@ -56,9 +56,18 @@ export class EventCodeTakenError extends AppError {
   }
 }
 
+function seatsLeftMessage(seatsLeft: number): string {
+  if (seatsLeft === 0) {
+    return 'This event is sold out.';
+  }
+  const seats = seatsLeft === 1 ? 'seat' : 'seats';
+
+  return `Only ${seatsLeft} ${seats} left. Choose ${seatsLeft} or fewer.`;
+}
+
 export class NotEnoughSeatsError extends AppError {
   constructor(seatsLeft: number) {
-    super(409, 'NOT_ENOUGH_SEATS', `Only ${seatsLeft} seats left. Choose ${seatsLeft} or fewer.`);
+    super(409, 'NOT_ENOUGH_SEATS', seatsLeftMessage(seatsLeft));
   }
 }
 
