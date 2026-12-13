@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Booking, Event } from '../../db/schema.js';
-import { EventStartedError, NotEnoughSeatsError } from '../../shared/errors.js';
+import { EventStartedError, ForbiddenError, NotEnoughSeatsError } from '../../shared/errors.js';
 import { assertCanBook, assertCanCancel, bookingTotal } from './booking.rules.js';
 
 const NOW = new Date('2026-12-01T00:00:00.000Z');
@@ -104,5 +104,14 @@ describe('assertCanCancel', () => {
     const cancel = () => assertCanCancel(booking, eventWith(), OWNER_ID, NOW);
 
     expect(cancel).not.toThrow();
+  });
+
+  it('throws ForbiddenError for someone who does not own the booking', () => {
+    const booking = bookingWith({ userId: OWNER_ID });
+
+    const cancel = () =>
+      assertCanCancel(booking, eventWith(), '00000000-0000-4000-8000-0000000000cc', NOW);
+
+    expect(cancel).toThrow(ForbiddenError);
   });
 });
