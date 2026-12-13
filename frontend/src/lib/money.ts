@@ -28,3 +28,11 @@ export function rupeesToPaise(text: string): number | null {
 
   return Number.isSafeInteger(paise) ? paise : null;
 }
+
+/** Writes paise as rupees for a form field: "1499" or "1499.50". No symbol, no grouping. */
+export function paiseToRupees(paise: number): string {
+  const rupees = Math.floor(paise / PAISE_PER_RUPEE);
+  const rest = paise % PAISE_PER_RUPEE;
+
+  return rest === 0 ? String(rupees) : `${rupees}.${String(rest).padStart(2, '0')}`;
+}
