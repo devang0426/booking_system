@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Feature 05: event list and search.
+- Feature 06: book tickets.
 
 ## Completed
 
@@ -49,6 +49,15 @@ Update this file after every meaningful implementation change.
   - Past start times are rejected on create and update, using the injected
     clock. `PUT` can't change seats.
   - 55 tests pass, with 98% line coverage on the events module.
+- 2026-12-13: feature 05, event list and search:
+  - `GET /api/events` and `GET /api/events/search`, for signed-in users.
+    Both return only events after the injected clock's "now", soonest
+    first. Sold-out events stay listed.
+  - Search filters (name, venue, category, date range, price range)
+    combine with AND. `name` and `venue` escape `%`, `_` and `\`.
+  - Found and fixed a double error: zod 4 refinements ran after a field
+    had already failed. A `when` guard fixes it.
+  - 87 tests pass, with 99% line coverage on the events module.
 
 ## In Progress
 
@@ -56,7 +65,7 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Feature 05: event list and search.
+- Feature 06: book tickets.
 
 ## Open Questions
 

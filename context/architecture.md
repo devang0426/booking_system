@@ -51,7 +51,8 @@ shared/errors.ts       # AppError and one subclass per business rule
 shared/clock.ts        # Clock type: () => Date, so tests can set "now"
 http/                  # requireAuth, requireAdmin, validate, notFound, errorHandler
                        # types.ts types req.user (augments express-serve-static-core)
-                       # and the validated request types (BodyRequest, IdRequest, IdBodyRequest)
+                       # and the validated request types (BodyRequest, QueryRequest, IdRequest,
+                       # IdBodyRequest)
 modules/
   auth/      auth.routes.ts  auth.service.ts  auth.schemas.ts  users.repository.ts
              auth.types.ts  token.service.ts  password.ts
@@ -107,7 +108,7 @@ Every route except auth and `GET /api/health` needs a valid
 | POST | `/api/auth/register` | anyone | `{ name, email, password }` → `201 { user, token }` |
 | POST | `/api/auth/login` | anyone | `{ email, password }` → `200 { user, token }` |
 | GET | `/api/events` | user | Upcoming events, soonest first |
-| GET | `/api/events/search` | user | Query: `name, venue, category, from, to, minPrice, maxPrice`. All optional, combined with AND |
+| GET | `/api/events/search` | user | Query: `name, venue, category, from, to, minPrice, maxPrice`. All optional, combined with AND. `name` and `venue` match part of the text, ignoring case, with `%`, `_` and `\` taken literally. Ranges include both ends. Upcoming events only |
 | POST | `/api/events` | admin | Create an event → `201 { event }` |
 | PUT | `/api/events/:id` | admin | Update details. Seats can't be changed here; use add-seats |
 | DELETE | `/api/events/:id` | admin | `204`. Returns `409` if the event has confirmed bookings |
