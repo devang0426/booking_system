@@ -170,6 +170,16 @@ describe('GET /api/events/search', () => {
     ]);
   });
 
+  it('treats maxPrice=0 as a filter for free events', async () => {
+    const tag = uniqueTag();
+    await insertEvent({ name: `${tag} Free`, ticketPrice: 0 });
+    await insertEvent({ name: `${tag} Paid`, ticketPrice: 100 });
+
+    const response = await searchEvents({ maxPrice: '0' });
+
+    expect(namesWithTag(response.body.events, tag)).toEqual([`${tag} Free`]);
+  });
+
   it('returns 401 without a token', async () => {
     const response = await request(app).get('/api/events/search');
 
