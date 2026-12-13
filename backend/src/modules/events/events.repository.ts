@@ -97,13 +97,15 @@ export class EventsRepository {
     return confirmed !== undefined;
   }
 
-  /** Returns false when no event has this ID. */
+  /** Deletes an event and its cancelled bookings in one transaction. False if no such event. */
   async delete(id: string): Promise<boolean> {
-    const deleted = await this.db
-      .delete(events)
-      .where(eq(events.id, id))
-      .returning({ id: events.id });
+    return this.db.transaction(async (tx) => {
+      await tx
+        .delete(bookings)
+        .where(and(eq(bookings.eventId, id), eq(bookings.status, 'cancelled')));
+      const deleted = await tx.delete(events).where(eq(events.id, id)).returning({ id: events.id });
 
-    return deleted.length > 0;
+      return deleted.length > 0;
+    });
   }
 }
