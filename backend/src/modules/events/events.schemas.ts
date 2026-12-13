@@ -12,12 +12,15 @@ const codeSchema = z
 // Money is whole paise, never a fraction.
 const paiseSchema = z.number().int().min(0);
 
+// An ISO datetime with Z or an offset, parsed to a Date.
+const dateTimeSchema = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
+
 export const eventInputSchema = z.object({
   code: codeSchema,
   name: z.string().trim().min(1),
   venue: z.string().trim().min(1),
   category: z.enum(categoryEnum.enumValues),
-  startsAt: z.iso.datetime({ offset: true }).transform((value) => new Date(value)),
+  startsAt: dateTimeSchema,
   ticketPrice: paiseSchema,
 });
 
@@ -38,8 +41,6 @@ export const updateEventSchema = eventInputSchema
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
 
 export const idParamSchema = z.object({ id: z.uuid() });
-
-const dateTimeSchema = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
 
 export const searchQuerySchema = z.object({
   name: z.string().optional(),
