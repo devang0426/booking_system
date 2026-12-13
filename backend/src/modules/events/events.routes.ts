@@ -18,6 +18,11 @@ export function createEventsRouter(events: EventsService, tokens: TokenService):
   const router = Router();
   const adminOnly = [requireAuth(tokens), requireAdmin];
 
+  router.get('/', async (_req, res) => {
+    const upcoming = await events.listUpcoming();
+    res.status(200).json({ events: upcoming });
+  });
+
   router.post(
     '/',
     ...adminOnly,

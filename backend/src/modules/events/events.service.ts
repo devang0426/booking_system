@@ -34,6 +34,11 @@ export class EventsService {
     private readonly clock: Clock,
   ) {}
 
+  /** Lists only events that haven't started yet. */
+  listUpcoming(): Promise<Event[]> {
+    return this.events.findUpcoming(this.clock());
+  }
+
   /** Creates an event that starts in the future, with a code no other event uses. */
   async createEvent(input: CreateEventBody): Promise<Event> {
     assertStartsInFuture(input.startsAt, this.clock());
