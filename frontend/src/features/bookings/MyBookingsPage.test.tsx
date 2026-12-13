@@ -21,7 +21,7 @@ function mockApi(
   bookings: MyBooking[],
   cancelResponse?: () => Response,
 ) {
-  fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+  fetchMock.mockImplementation((_url: string, init?: RequestInit) => {
     if (init?.method === 'POST' && cancelResponse) {
       return Promise.resolve(cancelResponse());
     }
