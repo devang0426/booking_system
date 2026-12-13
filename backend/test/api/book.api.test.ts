@@ -7,7 +7,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { db } from '../../src/db/client.js';
 import { events } from '../../src/db/schema.js';
 import { createTestApp } from '../helpers/app.js';
-import { createTestUser } from '../helpers/auth.js';
+import { createTestAdmin, createTestUser } from '../helpers/auth.js';
 import { fixedClock } from '../helpers/clock.js';
 import { cleanup, created, insertEvent } from '../helpers/factory.js';
 
@@ -160,5 +160,15 @@ describe('POST /api/events/:id/book', () => {
     const statuses = responses.map((response) => response.status).sort();
     expect(statuses).toEqual([201, 409]);
     expect(await seatsOf(event.id)).toBe(0);
+  });
+
+  it('lets an admin book too', async () => {
+    const { user, token } = await createTestAdmin();
+    const event = await insertEvent({ seatsAvailable: 10 });
+
+    const response = await book(token, event.id, { tickets: 1 });
+
+    expect(response.status).toBe(201);
+    expect(response.body.booking.userId).toBe(user.id);
   });
 });
