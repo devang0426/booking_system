@@ -29,12 +29,15 @@ export function bookingTotal(event: Event, tickets: number): number {
   return event.ticketPrice * tickets;
 }
 
-/** Only the user who made a booking may cancel it, and only once. */
-export function assertCanCancel(booking: Booking, _event: Event, userId: string, _now: Date): void {
+/** Only the user who made a booking may cancel it, only once, and only before the event. */
+export function assertCanCancel(booking: Booking, event: Event, userId: string, now: Date): void {
   if (booking.userId !== userId) {
     throw new ForbiddenError();
   }
   if (booking.status === 'cancelled') {
     throw new BookingAlreadyCancelledError();
+  }
+  if (event.startsAt <= now) {
+    throw new EventStartedError();
   }
 }
