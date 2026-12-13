@@ -90,4 +90,20 @@ describe('GET /api/bookings/me', () => {
     });
     expect(second).toMatchObject({ event: { id: started.id }, canCancel: false });
   });
+
+  it('returns an empty list for a user with no bookings', async () => {
+    const me = await createTestUser();
+
+    const response = await myBookings(me.token);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ bookings: [] });
+  });
+
+  it('returns 401 without a token', async () => {
+    const response = await request(app).get('/api/bookings/me');
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
+  });
 });
