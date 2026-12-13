@@ -49,7 +49,8 @@ db/schema.ts           # tables, enums, inferred types
 db/errors.ts           # isUniqueViolation(error, constraint) for Drizzle query errors
 shared/errors.ts       # AppError and one subclass per business rule
 shared/clock.ts        # Clock type: () => Date, so tests can set "now"
-http/                  # requireAuth, requireAdmin, validate, notFound, errorHandler
+http/                  # requireAuth (+ signedInUser), requireAdmin, validate, notFound,
+                       # errorHandler, idParamSchema (id-param.ts: a uuid :id, shared by modules)
                        # types.ts types req.user (augments express-serve-static-core)
                        # and the validated request types (BodyRequest, QueryRequest, IdRequest,
                        # IdBodyRequest)
@@ -60,6 +61,10 @@ modules/
   bookings/  bookings.routes.ts  bookings.service.ts  bookings.schemas.ts
              bookings.repository.ts  booking.rules.ts
 ```
+
+The bookings router is mounted at `/api`, because its routes live under both
+`/api/events/:id/book` and `/api/bookings/...`. It is mounted after the
+events router, whose routes don't match `POST /:id/book`.
 
 Each layer has one job:
 

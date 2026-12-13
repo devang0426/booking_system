@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Feature 06: book tickets.
+- Feature 07: my bookings, cancel and add seats.
 
 ## Completed
 
@@ -58,6 +58,16 @@ Update this file after every meaningful implementation change.
   - Found and fixed a double error: zod 4 refinements ran after a field
     had already failed. A `when` guard fixes it.
   - 87 tests pass, with 99% line coverage on the events module.
+- 2026-12-13: feature 06, book tickets:
+  - `POST /api/events/:id/book` for any signed-in user, admins included.
+    One transaction locks the event row (`FOR UPDATE`), checks
+    `assertCanBook`, lowers the seats and inserts the booking.
+  - `totalPrice` comes from `bookingTotal(event, tickets)` on the server.
+    `bookedAt` comes from the injected clock.
+  - A failed booking (bad input, not enough seats, started, unknown event,
+    no token) leaves the seats unchanged. Two racing requests for the last
+    seat give exactly one `201` and one `409`.
+  - 110 tests pass. The bookings module has 100% coverage.
 
 ## In Progress
 
@@ -65,7 +75,7 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Feature 06: book tickets.
+- Feature 07: my bookings, cancel and add seats.
 
 ## Open Questions
 
@@ -99,6 +109,14 @@ otherwise.
     kata says "only the user who made it".
 12. **Pagination.** Default: none. The kata doesn't ask for it, and the
     data set is small. Add it later if needed.
+13. **Seats-left message for 1 and 0 seats.** The spec gives only "Only 3
+    seats left. Choose 3 or fewer." Default: "Only 1 seat left. Choose 1 or
+    fewer." and, at 0, "This event is sold out."
+14. **Very large booking totals.** `total_price` is a Postgres `integer`,
+    so a total above 2,147,483,647 paise (about ₹2.15 crore) fails with a
+    `500`. For example, a ₹50,000 ticket × 430. Default: no cap, since a
+    demo won't reach it. A cap on tickets per booking, or a `bigint`
+    column, would fix it.
 
 ## Architecture Decisions
 
@@ -139,5 +157,14 @@ otherwise.
   undefined (reading 'config')" or "no tests", right after files are
   written. A rerun passes. Likely the IDE or the Vite cache reading files
   mid-write. If it keeps happening, capture the full output.
+  - 2026-12-13 (feature 06): it failed about 6 full runs in a row, with
+    and without coverage, then cleared with no change to the repo. It also
+    says "Vitest failed to find the current suite". Ruled out: `dist/`
+    (passes with and without it), a second vitest copy (`npm ls` shows
+    one), and the code (a single file passed during the streak). Next
+    suspect: the IDE's own Vitest runner running at the same time.
+- The first API request in a file can take over 5 s when Neon wakes from
+  idle, which hits Vitest's default 5 s test timeout once. A rerun passes.
+  Raise `testTimeout` if it keeps happening.
 - Feature 08: check that a module-level Neon Pool is fine on Vercel's Node
   runtime. The Neon README warns against it only on edge functions.

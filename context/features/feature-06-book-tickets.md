@@ -1,6 +1,6 @@
 # Feature 06: Book tickets
 
-**Status:** Not started
+**Status:** Done (2026-12-13)
 **Depends on:** 05
 
 ## Goal
@@ -79,7 +79,56 @@ exactly that number. A booking that breaks a rule changes nothing.
 
 ## Acceptance criteria
 
-- [ ] Every test in the test list passes, and each was written before its
+- [x] Every test in the test list passes, and each was written before its
       code.
-- [ ] Seats never go negative, and a failed booking never changes them.
-- [ ] `totalPrice` is calculated on the server.
+- [x] Seats never go negative, and a failed booking never changes them.
+- [x] `totalPrice` is calculated on the server.
+
+## As built
+
+- **Passed on first run** (the commit has only a `test:` step):
+  - 2 (exact seats): the rule was still empty then.
+  - 7 (bad `tickets`): the schema from test 5 was already the spec's
+    shape.
+  - 9 (started event): the rule was already called in the transaction.
+  - 10's `401`: the route had `requireAuth` from the start, after feature
+    05 set the pattern.
+  - 12 (admins book): nothing restricts booking by role.
+  - The rest went red first.
+- **The race (test 11) went red only some of the time** without the lock:
+  1 run in 3, with `[201, 500]`, where the second decrement hit the
+  `seats_available >= 0` CHECK. Two Supertest calls often run one after
+  the other instead of overlapping. With `.for('update')` the result is
+  the same for any interleaving, and it passed 6 runs out of 6.
+- **Order of work in the repository.** Each step came with the test that
+  asked for it: insert (5), seat decrement (6), `assertCanBook` (8), the
+  row lock (11). Before test 8 was green, booking too many seats gave a
+  `500` from the CHECK constraint, with nothing changed, so the safety net
+  works.
+- **Rules:**
+  - `assertCanBook(event | undefined, tickets, now)` is an `asserts event
+    is Event` function. It checks, in order: the event exists
+    (`NotFoundError`), it hasn't started (`EventStartedError`), and there
+    are enough seats (`NotEnoughSeatsError`). This matches the three checks
+    in `architecture.md`. A started event gets `EVENT_STARTED`, whatever
+    the seats.
+  - `bookingTotal(event, tickets)` holds the price rule (a refactor out of
+    the repository, with a unit test).
+  - The seats message reads "Only 1 seat left…" for one seat, and "This
+    event is sold out." at 0 (open question 13).
+- **Extra tests:** the seats message for 1 and 0 seats; `startsAt` exactly
+  at `now` counts as started; a non-uuid event ID returns `400`; and
+  `signedInUser` fails closed (`401`) if a route forgot `requireAuth`.
+- **HTTP:**
+  - The bookings router is mounted at `/api`, so feature 07 can add
+    `/bookings/...` to it.
+  - `idParamSchema` moved from the events module to `src/http/id-param.ts`,
+    since bookings uses it too.
+  - `signedInUser(req)` in `require-auth.ts` reads the caller without a
+    non-null assertion.
+- **Response:** `{ booking }` is the row as stored: `id, userId, eventId,
+  tickets, totalPrice, status, bookedAt, cancelledAt`. The service passes
+  it through, since there is nothing to hide or reshape.
+- `bookTicketsSchema` has no coercion. It does not reject unknown keys.
+- **Not handled:** a total over the `integer` limit gives a `500` (open
+  question 14).
