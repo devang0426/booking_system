@@ -8,12 +8,12 @@ import { RequireAdmin } from './auth/RequireAdmin';
 import { RequireAuth } from './auth/RequireAuth';
 import { AppShell } from './components/layout/AppShell';
 import { Toaster } from './components/ui/Toaster';
+import { AdminEventsPage } from './features/admin/AdminEventsPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { MyBookingsPage } from './features/bookings/MyBookingsPage';
 import { EventsPage } from './features/events/EventsPage';
 import { NotFoundPage } from './features/not-found/NotFoundPage';
-import { PlaceholderPage } from './features/placeholder/PlaceholderPage';
 
 export function App() {
   return (
@@ -51,7 +51,7 @@ export function AppRoutes() {
           path="admin/events"
           element={
             <RequireAdmin>
-              <PlaceholderPage title="Manage events" note="The admin screens come in feature 13." />
+              <AdminEventsPage />
             </RequireAdmin>
           }
         />
