@@ -33,11 +33,13 @@ export function renderWithProviders(ui: ReactElement, { route = '/', session }: 
   }
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
-  return render(
+  const result = render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[route]}>
         <AuthProvider>{ui}</AuthProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );
+
+  return { ...result, queryClient };
 }
