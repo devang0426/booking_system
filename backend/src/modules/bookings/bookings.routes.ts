@@ -1,10 +1,10 @@
 import { Router } from 'express';
 
+import { idParamSchema } from '../../http/id-param.js';
 import { requireAuth, signedInUser } from '../../http/require-auth.js';
 import type { IdBodyRequest } from '../../http/types.js';
 import { validate } from '../../http/validate.js';
 import type { TokenService } from '../auth/token.service.js';
-import { idParamSchema } from '../events/events.schemas.js';
 import { type BookTicketsBody, bookTicketsSchema } from './bookings.schemas.js';
 import type { BookingsService } from './bookings.service.js';
 

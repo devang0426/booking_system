@@ -1,5 +1,6 @@
 import { Router } from 'express';
 
+import { idParamSchema } from '../../http/id-param.js';
 import { requireAdmin } from '../../http/require-admin.js';
 import { requireAuth } from '../../http/require-auth.js';
 import type { BodyRequest, IdBodyRequest, IdRequest, QueryRequest } from '../../http/types.js';
@@ -8,7 +9,6 @@ import type { TokenService } from '../auth/token.service.js';
 import {
   type CreateEventBody,
   createEventSchema,
-  idParamSchema,
   type SearchQuery,
   searchQuerySchema,
   type UpdateEventBody,
