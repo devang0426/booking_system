@@ -14,7 +14,11 @@ describe('validateRegister', () => {
   });
 
   it('asks for at least 8 characters in the password, as the server does', () => {
-    const errors = validateRegister({ name: 'Asha', email: 'asha@example.com', password: '1234567' });
+    const errors = validateRegister({
+      name: 'Asha',
+      email: 'asha@example.com',
+      password: '1234567',
+    });
 
     expect(errors).toEqual({ password: 'Use at least 8 characters' });
   });
