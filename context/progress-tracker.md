@@ -132,11 +132,23 @@ Update this file after every meaningful implementation change.
     `features/bookings`, 92 in the frontend. `/bookings` now shows the
     page.
   - Waiting on the same seed and env file as feature 11.
+- Feature 13, admin screens: code done, live check pending (2026-12-13).
+  - `/admin/events` lists upcoming events in a table from `md:` up and as
+    cards below, with Edit, Add seats and Delete on each, and a **New
+    event** button. Every action opens a dialog.
+  - `EventForm` creates and edits (no seats field on edit). It checks the
+    fields in the browser, then maps the server's `details` and
+    `EVENT_CODE_TAKEN` onto the same fields. Rupees become paise and the
+    `datetime-local` value becomes ISO.
+  - `AddSeatsDialog` takes a whole number from 1 to 10,000.
+    `DeleteEventDialog` asks first and shows the server's reason on `409`.
+  - 28 tests in `features/admin`, 123 in the frontend. The placeholder
+    page component is gone; every route now shows a real page.
+  - Waiting on the same seed and env file as features 11 and 12.
 
 ## Next Up
 
-- Feature 08: seed data. The live checks for features 10, 11 and 12 need
-  it.
+- Feature 08: seed data. The live checks for features 10 to 13 need it.
 
 ## Open Questions
 
@@ -220,10 +232,24 @@ otherwise.
 - Co-author trailer: only on commits the user names.
 - The Neon project and GitHub repo exist. Backend secrets live in
   `backend/.env.local` (git-ignored).
-- Vitest sometimes fails every file with "Cannot read properties of
-  undefined (reading 'config')" or "no tests", right after files are
-  written. A rerun passes. Likely the IDE or the Vite cache reading files
-  mid-write. If it keeps happening, capture the full output.
+- **Vitest "flake": solved (2026-12-13, feature 13).** Every file failed
+  with "Vitest failed to find the current suite" (frontend) or "Cannot
+  read properties of undefined (reading 'config')" (backend). **Cause:**
+  the working directory's drive letter was lowercase (`c:\…` instead of
+  `C:\…`). Windows paths ignore case but ES module URLs don't, so Vitest
+  loaded itself twice. Reproduced every time: the same test spawned with
+  `cwd` `C:\…` passed and with `c:\…` failed (frontend 4/4, backend 2/2).
+  The IDE starts processes in `c:\…`, so shells that inherit it fail,
+  which is why it looked random and "cleared on rerun". Changing the
+  directory inside the config is too late. **Fix:** both
+  `vitest.config.ts` files now stop at once with "Run the tests from
+  C:\… (an uppercase drive letter)" (commits "fix: stop vitest early…"
+  and "fix: stop backend vitest early…"). PowerShell `Set-Location` and
+  `cmd /c cd /d` upper-case the drive; a process that inherits the IDE's
+  `c:\…` does not. The Bash tool still sometimes hands Vitest `c:\…`
+  even after `cd /c/…` (cause unknown); the guard makes that obvious, and
+  a rerun works. The notes below are the earlier, wrong guesses, kept as
+  history.
   - 2026-12-13 (feature 06): it failed about 6 full runs in a row, with
     and without coverage, then cleared with no change to the repo. It also
     says "Vitest failed to find the current suite". Ruled out: `dist/`
@@ -257,7 +283,7 @@ otherwise.
     in `src/test/setup.ts`). No vite or vitest process was
     running. The next run passed each time. One thing seen at the time:
     `node_modules/.vite/lock` was dated 17:31 with no dev server running.
-    Still unexplained.
+    Explained later by the drive-letter cause above.
 - The first API request in a file can take over 5 s when Neon wakes from
   idle, which hits Vitest's default 5 s test timeout once. A rerun passes.
   Raise `testTimeout` if it keeps happening.
