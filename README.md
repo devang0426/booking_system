@@ -2,6 +2,26 @@
 
 An event ticket booking system built test-first (TDD) for the Incubyte TDD kata. Users can sign up, browse and filter upcoming events, book tickets with transaction-safe seat updates, and cancel bookings before an event starts. Admins can create, edit, and delete events, and add seats.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><b>Login</b><br><img src="assets/01-login.png" alt="Login page with reviewer quick sign-in" width="420"></td>
+    <td align="center"><b>Upcoming Events</b><br><img src="assets/02-events.png" alt="Upcoming events list with filters" width="420"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Book Tickets</b><br><img src="assets/03-book-dialog.png" alt="Booking dialog" width="420"></td>
+    <td align="center"><b>My Bookings</b><br><img src="assets/04-my-bookings.png" alt="My bookings page" width="420"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Admin: Events</b><br><img src="assets/05-admin-events.png" alt="Admin events table" width="420"></td>
+    <td align="center"><b>Admin: Event Form</b><br><img src="assets/06-admin-event-form.png" alt="Admin create/edit event form" width="420"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><b>Mobile View</b><br><img src="assets/07-events-mobile.png" alt="Events page on mobile" width="260"></td>
+  </tr>
+</table>
+
 ## Live Links
 
 - **Frontend (Web App):** https://booking-system-glzw.vercel.app
